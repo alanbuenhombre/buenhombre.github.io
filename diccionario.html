@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diccionario · Biblioteca · Alan Buenhombre</title>
+<meta name="description" content="Los términos que aparecen en mis playbooks, explicados para entenderlos de verdad: qué son, de dónde vienen y dónde los uso. Design systems, código, accesibilidad, IA, producto y colaboración." />
+<meta name="author" content="Alan Buenhombre" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://buenhombre.design/diccionario.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Alan Buenhombre" />
+<meta property="og:title" content="Diccionario · Biblioteca de Alan Buenhombre" />
+<meta property="og:description" content="Los términos de mis playbooks, explicados: qué son, de dónde vienen y dónde los uso." />
+<meta property="og:url" content="https://buenhombre.design/diccionario.html" />
+<meta property="og:image" content="https://buenhombre.design/assets/og-cover.jpg" />
+<meta property="og:locale" content="es_LA" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#F2F2F0; --paper:#FFFFFF; --ink:#161616; --ink-2:#3A3A38; --muted:#6E6E6A;
+  --faint:#A3A39E; --line:#DEDDD8; --soft:#E7E6E2; --k:#1F45D6; --k-2:#1838B0; --k-soft:#E4E9FA;
+  --sans:"Inter", ui-sans-serif, -apple-system, system-ui, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --max-w:1200px; --pad:48px; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (max-width:720px){ :root{ --pad:24px; } }
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+.entry,.group{scroll-margin-top:calc(var(--stick,150px) + 12px);}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+html,body{background:var(--bg);color:var(--ink);margin:0;}
+body{font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip;}
+a{color:var(--k);}
+.wrap{max-width:var(--max-w);margin:0 auto;padding:0 var(--pad);}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:rgba(242,242,240,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+.top-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px var(--pad);}
+.logo{display:flex;align-items:center;gap:12px;font-weight:500;font-size:15px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;}
+.logo .dot-avail{flex:none;width:7px;height:7px;border-radius:99px;background:var(--k);box-shadow:0 0 0 4px rgba(31,69,214,.15);}
+.logo .avail-txt{color:var(--muted);font-size:12px;letter-spacing:0;}
+.back{font-family:var(--mono);color:var(--ink-2);font-size:12px;letter-spacing:.02em;text-decoration:none;}
+.back:hover{color:var(--k);}
+@media (max-width:640px){ .logo .avail-txt{display:none;} }
+
+/* hero */
+.hero{padding:clamp(72px,11vw,140px) 0 clamp(40px,6vw,72px);}
+.kicker{display:flex;gap:14px;align-items:center;margin-bottom:32px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;color:var(--k);}
+.kicker .bar{flex:0 0 40px;height:1px;background:var(--k);}
+h1{font-weight:300;font-size:clamp(44px,7.6vw,96px);line-height:1.04;letter-spacing:-.045em;margin:0 0 28px;color:var(--ink);}
+h1 .accent{color:var(--k);}
+.hero-sub{font-weight:300;font-size:clamp(18px,1.9vw,22px);line-height:1.5;color:var(--ink-2);max-width:62ch;margin:0 0 40px;}
+.hero-meta{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin:0;}
+.hero-meta div{padding:18px 20px 0 0;}
+.hero-meta dt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--k);margin-bottom:6px;}
+.hero-meta dd{margin:0;font-size:14px;color:var(--ink-2);line-height:1.5;}
+@media (max-width:720px){ .hero-meta{grid-template-columns:1fr;} .hero-meta div{padding:14px 0 0;} }
+
+/* tools */
+.tools{position:sticky;top:61px;z-index:10;background:rgba(242,242,240,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:16px 0;}
+.tools-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 14px;}
+.search:focus-within{border-color:var(--k);box-shadow:0 0 0 3px var(--k-soft);}
+.search svg{flex:none;color:var(--muted);}
+.search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:15px;padding:12px 0;color:var(--ink);min-width:0;}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);border-radius:99px;padding:7px 13px;cursor:pointer;transition:all .25s var(--ease);}
+.chip:hover{border-color:var(--k);color:var(--k);}
+.chip.on{background:var(--k);border-color:var(--k);color:#fff;}
+.chip:focus-visible{outline:2px solid var(--k);outline-offset:2px;}
+@media (max-width:640px){
+  .tools{top:57px;padding:12px 0;}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin:10px calc(var(--pad) * -1) 0;padding:0 var(--pad) 2px;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none;}
+}
+
+/* letters */
+.letters{display:flex;flex-wrap:wrap;gap:2px;margin:28px 0 8px;}
+.letters a,.letters span{font-family:var(--mono);font-size:12px;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;text-decoration:none;}
+.letters a{color:var(--k);}
+.letters a:hover{background:var(--k-soft);}
+.letters span{color:var(--faint);}
+
+/* list */
+.group{padding-top:24px;}
+.group-letter{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--k);border-bottom:1px solid var(--k);padding-bottom:8px;margin:0;}
+.entry{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:12px 40px;padding:28px 0;border-bottom:1px solid var(--line);}
+.entry:target{background:linear-gradient(90deg,var(--k-soft),transparent 70%);}
+.entry h3{font-weight:400;font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0 0 6px;}
+.entry .orig{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:12px;}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px;margin:0 6px 6px 0;}
+.tag.universal{background:var(--k-soft);color:var(--k-2);}
+.tag.convencion{background:var(--soft);color:var(--ink-2);}
+.tag.playbook{background:var(--ink);color:#fff;}
+.tag.cat{border:1px solid var(--line);color:var(--muted);}
+.def{font-size:17px;line-height:1.6;color:var(--ink);margin:0 0 12px;max-width:68ch;}
+.uso{font-size:15px;color:var(--ink-2);margin:0 0 16px;max-width:68ch;}
+.uso b{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--k);margin-right:6px;}
+code{font-family:var(--mono);font-size:.88em;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1px 5px;}
+.foot-e{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px;}
+.foot-e .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:6px;}
+.foot-e a{text-decoration:none;border-bottom:1px solid transparent;}
+.foot-e a:hover{border-bottom-color:var(--k);}
+.pb{font-family:var(--mono);font-size:12px;}
+.pb-off{opacity:.6;}
+.empty{padding:60px 0;color:var(--muted);text-align:center;}
+@media (max-width:820px){ .entry{grid-template-columns:1fr;gap:4px;} .entry h3{font-size:22px;} }
+
+/* nota */
+.note{margin:64px 0 0;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--paper);display:grid;grid-template-columns:160px 1fr;gap:20px;}
+.note .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--k);}
+.note p{margin:0 0 10px;color:var(--ink-2);font-size:15px;}
+.note p:last-child{margin:0;}
+@media (max-width:720px){ .note{grid-template-columns:1fr;gap:8px;} }
+
+footer.foot{border-top:1px solid var(--line);margin-top:80px;padding:32px 0 48px;font-size:13px;color:var(--muted);}
+footer.foot .row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+footer.foot .mono-l{font-family:var(--mono);letter-spacing:.06em;}
+footer.foot a{text-decoration:none;}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap top-inner">
+    <a href="index.html" class="logo">
+      <span class="dot-avail" aria-hidden="true"></span>
+      <span>Alan Buenhombre</span>
+      <span class="avail-txt">Disponible para proyectos</span>
+    </a>
+    <a class="back" href="index.html#playbooks">← Playbooks</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><span class="bar"></span>Biblioteca · Diccionario</div>
+    <h1>Diccionario<span class="accent">.</span></h1>
+    <p class="hero-sub">Los términos que aparecen en mis playbooks, explicados para entenderlos de verdad: qué son, de dónde vienen y dónde los uso. Muchos no son nombres inventados: son parte de un lenguaje común del oficio.</p>
+    <dl class="hero-meta">
+      <div><dt>Términos</dt><dd id="m-total">—</dd></div>
+      <div><dt>Sale de</dt><dd>Playbooks 01 al 04.</dd></div>
+      <div><dt>Cómo leer las etiquetas</dt><dd><span class="tag universal">Universal</span><span class="tag convencion">Convención</span><span class="tag playbook">Del playbook</span></dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="tools">
+  <div class="wrap">
+    <div class="tools-row">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar: token, MCP, changelog…" aria-label="Buscar un término" autocomplete="off" />
+      </label>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por tema"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <nav class="letters" id="letters" aria-label="Índice alfabético"></nav>
+  <div id="list"></div>
+
+  <aside class="note">
+    <div class="lbl">Las etiquetas</div>
+    <div>
+      <p><span class="tag universal">Universal</span> Término del oficio, con origen y documentación propios. Lo vas a encontrar igual fuera de estos playbooks.</p>
+      <p><span class="tag convencion">Convención</span> Práctica extendida, pero cada equipo o herramienta la nombra a su manera.</p>
+      <p><span class="tag playbook">Del playbook</span> Nombre que usa un playbook para una práctica concreta. Fuera de aquí puede no existir con ese nombre.</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div class="mono-l">Biblioteca · Diccionario.</div>
+    <a href="index.html#playbooks">Ver los playbooks →</a>
+  </div>
+</footer>
+
+<script>
+const PB = {
+  "01": ["playbook-conocimiento-tacito.html", "01 · Conocimiento tácito"],
+  "02": ["playbook-design-system-figma-storybook.html", "02 · De Figma a Storybook"],
+  "03": ["playbook-aceptacion-social.html", "03 · Aceptación social"],
+  "04": ["playbook-tokens-multiplataforma.html", "04 · Tokens multiplataforma", false] /* false = aún sin publicar: se muestra sin enlace */
+};
+const CATS = {
+  ds: "Design systems",
+  codigo: "Código y versiones",
+  a11y: "Accesibilidad",
+  ia: "IA y agentes",
+  producto: "Producto y adopción",
+  colab: "Colaboración"
+};
+
+/* Para agregar un término: un objeto más. id único, sin tildes. */
+const TERMS = [
+/* ---------- Design systems ---------- */
+{id:"design-system", t:"Design system", o:"Sistema de diseño", tipo:"universal", cat:"ds",
+ d:"Conjunto compartido entre diseño y desarrollo de decisiones, tokens, componentes y reglas de uso para construir productos consistentes.",
+ u:"No es solo una librería de Figma: incluye el código, la documentación y quién decide los cambios.",
+ pb:["02","04"], rel:["design-token","componente","gobernanza"]},
+{id:"design-token", t:"Design token", o:"Token de diseño", tipo:"universal", cat:"ds",
+ d:"Una decisión de diseño (un color, un espacio, un radio, una tipografía) guardada con un nombre, en un formato que leen tanto las herramientas de diseño como el código.",
+ u:"En vez de escribir <code>#1F45D6</code> en cuarenta lugares, todos usan <code>color/acento</code>. Si el valor cambia, cambia en un solo lugar.",
+ pb:["02","04"], rel:["token-base","token-semantico","dtcg"], src:["Design Tokens Community Group","https://www.designtokens.org"]},
+{id:"token-base", t:"Token base", o:"Primitive / base token", tipo:"universal", cat:"ds",
+ d:"Token cuyo nombre dice qué valor es, no para qué se usa: <code>blue-600</code>, <code>space-4</code>. Es la paleta completa del sistema.",
+ u:"La interfaz no debería usarlo directo; lo usa a través de un token semántico.",
+ pb:["02","04"], rel:["token-semantico","design-token"]},
+{id:"token-semantico", t:"Token semántico", o:"Semantic / alias token", tipo:"universal", cat:"ds",
+ d:"Token cuyo nombre dice para qué se usa y que apunta a un token base: <code>color/texto/principal → neutro-900</code>.",
+ u:"El modo oscuro cambia a qué valor base apunta, sin cambiar el nombre. Por eso su nombre es un contrato.",
+ pb:["02","04"], rel:["token-base","modo","semver"]},
+{id:"modo", t:"Modo", o:"Mode", tipo:"universal", cat:"ds",
+ d:"Conjunto alternativo de valores para los mismos tokens: claro y oscuro, varias marcas o varias densidades.",
+ u:"En Figma Variables, cada colección puede tener varios modos. En el Playbook 04, el modo vive solo en la capa semántica.",
+ pb:["04"], rel:["figma-variables","token-semantico"]},
+{id:"componente", t:"Componente", o:"Component", tipo:"universal", cat:"ds",
+ d:"Pieza reutilizable de interfaz (botón, campo, tarjeta) con sus variantes y estados, que existe en Figma y en código.",
+ u:"Los componentes se construyen sobre tokens; por eso el Playbook 02 empieza por los tokens.",
+ pb:["02"], rel:["design-token","storybook"]},
+{id:"gobernanza", t:"Gobernanza", o:"Design system governance", tipo:"universal", cat:"ds",
+ d:"Las reglas de quién propone, revisa, aprueba y publica cambios en un sistema, y cómo se comunican.",
+ u:"Los acuerdos del Playbook 02 (quién es dueño de los tokens, quién puede hacer merge) son gobernanza. El changelog es una de sus herramientas.",
+ pb:["02","04"], rel:["changelog","fuente-de-verdad"]},
+{id:"fuente-de-verdad", t:"Fuente de verdad", o:"Source of truth", tipo:"universal", cat:"ds",
+ d:"El lugar que manda cuando dos versiones de lo mismo no coinciden.",
+ u:"En el flujo del Playbook 02, Figma define la intención y el código es la fuente de verdad después del merge.",
+ pb:["02"], rel:["drift","merge"]},
+{id:"drift", t:"Drift", o:"Desviación diseño–código", tipo:"convencion", cat:"ds",
+ d:"Cuando diseño y código se separan poco a poco: el color o el espacio en producción ya no es el de Figma.",
+ u:"Con tokens en código y CI, el drift se detecta en cada cambio en vez de descubrirse meses después.",
+ pb:["02"], rel:["ci","fuente-de-verdad"]},
+{id:"handoff", t:"Handoff", o:"Entrega a desarrollo", tipo:"universal", cat:"ds",
+ d:"El momento y la forma en que diseño entrega algo a desarrollo: qué se entrega, con qué detalle y cuándo se considera listo.",
+ u:"El Playbook 02 pide acordar por escrito qué significa «listo para handoff» antes de diseñar el primer componente.",
+ pb:["01","02"], rel:["componente","pull-request"]},
+{id:"figma-variables", t:"Figma Variables", o:"Variables de Figma", tipo:"universal", cat:"ds",
+ d:"Función de Figma para guardar valores reutilizables (color, número, texto o booleano) en colecciones que pueden tener varios modos.",
+ u:"Es donde viven los tokens dentro de Figma: una colección para la capa base y otra para la semántica.",
+ pb:["02","04"], rel:["modo","tokens-studio"], src:["Figma Help Center","https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma"]},
+{id:"tokens-studio", t:"Tokens Studio", o:"Tokens Studio for Figma", tipo:"universal", cat:"ds",
+ d:"Plugin de Figma (y plataforma) para gestionar tokens y sincronizarlos como archivos JSON con un repositorio.",
+ u:"Es el puente entre Figma y el código: las variables salen como JSON y quedan versionadas.",
+ pb:["04"], rel:["json","style-dictionary","repositorio"], src:["docs.tokens.studio","https://docs.tokens.studio"]},
+{id:"style-dictionary", t:"Style Dictionary", o:"Herramienta de código abierto", tipo:"universal", cat:"ds",
+ d:"Herramienta de código abierto, creada en Amazon, que toma tokens en JSON y genera los archivos de cada plataforma: variables CSS, Swift, recursos de Android y otros formatos.",
+ u:"Un origen y una salida por plataforma, cada una con su convención. Es el nombre de una herramienta concreta, no un término genérico.",
+ pb:["04"], rel:["build","plataforma","variable-css"], src:["styledictionary.com","https://styledictionary.com"]},
+{id:"dtcg", t:"W3C DTCG", o:"Design Tokens Community Group", tipo:"universal", cat:"ds",
+ d:"Grupo comunitario del W3C que define un formato común de tokens en JSON (el Design Tokens Format Module), con campos como <code>$value</code> y <code>$type</code>, para que distintas herramientas se entiendan.",
+ u:"Es un grupo comunitario, no una recomendación oficial del W3C, pero Tokens Studio y Style Dictionary 5 ya trabajan con ese formato.",
+ pb:["04"], rel:["json","design-token"], src:["Design Tokens Format Module","https://www.designtokens.org/tr/drafts/format/"]},
+{id:"storybook", t:"Storybook", o:"Herramienta de código abierto", tipo:"universal", cat:"ds",
+ d:"Herramienta para desarrollar y documentar componentes de interfaz por separado, cada uno con sus estados.",
+ u:"En el Playbook 02 es donde el diseñador revisa el componente ya en código, antes del merge.",
+ pb:["02"], rel:["story","componente"], src:["storybook.js.org","https://storybook.js.org"]},
+{id:"story", t:"Story", o:"*.stories.tsx", tipo:"universal", cat:"ds",
+ d:"Archivo que muestra un componente en un estado concreto dentro de Storybook: el botón primario, el botón deshabilitado, etc.",
+ u:"Las stories son una ventana al código, no una copia del diseño.",
+ pb:["02"], rel:["storybook"], src:["Storybook · Writing stories","https://storybook.js.org/docs/writing-stories"]},
+{id:"code-connect", t:"Figma Code Connect", o:"Code Connect", tipo:"universal", cat:"ds",
+ d:"Herramienta de Figma que conecta cada componente de diseño con su código real, para que Dev Mode muestre el snippet del repositorio y no uno genérico.",
+ u:"Ayuda a que desarrollo use el componente que ya existe en vez de reconstruirlo.",
+ pb:["02"], rel:["componente","handoff"], src:["github.com/figma/code-connect","https://github.com/figma/code-connect"]},
+{id:"tailwind", t:"Tailwind CSS", o:"Framework de CSS", tipo:"universal", cat:"ds",
+ d:"Framework de CSS basado en clases utilitarias (<code>p-4</code>, <code>text-gray-600</code>) que se escriben directo en el HTML.",
+ u:"Su escala de valores se puede alimentar con los tokens del sistema.",
+ pb:["02"], rel:["design-token","variable-css"], src:["tailwindcss.com","https://tailwindcss.com"]},
+
+/* ---------- Código y versiones ---------- */
+{id:"json", t:"JSON", o:"JavaScript Object Notation", tipo:"universal", cat:"codigo",
+ d:"Formato de texto para guardar datos estructurados en pares clave–valor. Lo leen casi todos los lenguajes y herramientas.",
+ u:"Es el formato en el que viajan los tokens entre Figma y el código (<code>tokens.json</code>).",
+ pb:["02","04"], rel:["dtcg","tokens-studio"], src:["json.org","https://www.json.org/json-es.html"]},
+{id:"variable-css", t:"Variable CSS", o:"CSS custom property", tipo:"universal", cat:"codigo",
+ d:"Valor con nombre definido en CSS (<code>--color-texto-principal</code>) que el resto de los estilos reutiliza con <code>var()</code>.",
+ u:"Es la salida web de los tokens. Cambiar de modo es cambiar el valor de las variables, no los estilos.",
+ pb:["04"], rel:["style-dictionary","modo"], src:["MDN","https://developer.mozilla.org/es/docs/Web/CSS/Using_CSS_custom_properties"]},
+{id:"build", t:"Build", o:"Compilación", tipo:"universal", cat:"codigo",
+ d:"Paso automático que transforma los archivos de origen en el resultado final que se usa.",
+ u:"En el Playbook 04, <code>npm run build</code> toma los tokens y genera CSS, Swift y Android.",
+ pb:["04"], rel:["style-dictionary","ci"]},
+{id:"plataforma", t:"Plataforma", o:"Platform", tipo:"universal", cat:"codigo",
+ d:"Cada destino donde vive el producto, con su propio lenguaje y convenciones: web (CSS), iOS (Swift), Android (XML).",
+ u:"Tokens multiplataforma: un mismo origen que sale bien escrito para cada una.",
+ pb:["04"], rel:["style-dictionary","ios-tipos","android-unidades"]},
+{id:"ios-tipos", t:"UIColor y CGFloat", o:"Tipos de iOS", tipo:"universal", cat:"codigo",
+ d:"Tipos de Apple: <code>UIColor</code> representa un color en UIKit y <code>CGFloat</code> un número que se usa para medidas.",
+ u:"Style Dictionary escribe los tokens de iOS en esos tipos, para que en Swift se usen como cualquier otro valor.",
+ pb:["04"], rel:["plataforma"], src:["Apple Developer","https://developer.apple.com/documentation/uikit/uicolor"]},
+{id:"android-unidades", t:"dp y sp", o:"Unidades de Android", tipo:"universal", cat:"codigo",
+ d:"<code>dp</code> es una medida independiente de la densidad de la pantalla. <code>sp</code> es igual, pero además escala con el tamaño de texto que elige la persona; se usa para tipografía.",
+ u:"Un <code>16px</code> de la web sale como <code>16dp</code> en espacios y como <code>16sp</code> en textos.",
+ pb:["04"], rel:["android-values","plataforma"], src:["Android Developers","https://developer.android.com/training/multiscreen/screendensities"]},
+{id:"android-values", t:"values y values-night", o:"Recursos de Android", tipo:"universal", cat:"codigo",
+ d:"Carpetas de recursos de Android: <code>values</code> guarda los valores por defecto y <code>values-night</code> los que el sistema usa en modo oscuro.",
+ u:"Así el modo claro y oscuro de los tokens llega a Android sin código extra.",
+ pb:["04"], rel:["modo","android-unidades"], src:["Android Developers","https://developer.android.com/guide/topics/resources/providing-resources"]},
+{id:"git", t:"Git", o:"Control de versiones", tipo:"universal", cat:"codigo",
+ d:"Sistema que guarda el historial de cambios de un proyecto: permite volver atrás, ver quién cambió qué y trabajar en paralelo.",
+ u:"En el Playbook 04, cada versión del sistema de tokens es un commit con su etiqueta.",
+ pb:["02","04"], rel:["commit","rama","repositorio"], src:["Pro Git (en español)","https://git-scm.com/book/es/v2"]},
+{id:"repositorio", t:"Repositorio", o:"Repo", tipo:"universal", cat:"codigo",
+ d:"La carpeta de un proyecto junto con todo su historial de Git.",
+ u:"El repo <code>tokens-v5</code> guarda los tokens, el build, los tests y el changelog.",
+ pb:["04"], rel:["git","github"]},
+{id:"commit", t:"Commit", o:"Confirmación", tipo:"universal", cat:"codigo",
+ d:"Un punto guardado en el historial de Git, con un mensaje que dice qué cambió.",
+ u:"Un buen mensaje de commit y una buena entrada de changelog responden lo mismo: qué cambió y por qué.",
+ pb:["04"], rel:["git","changelog"]},
+{id:"rama", t:"Rama", o:"Branch", tipo:"universal", cat:"codigo",
+ d:"Línea de trabajo paralela donde se prueba un cambio sin tocar la versión principal. Existe en Git y también en Figma.",
+ u:"En el Playbook 02, el componente se diseña en una rama de Figma y se revisa antes de abrir el pull request.",
+ pb:["02"], rel:["pull-request","merge"], src:["Pro Git · Ramificaciones","https://git-scm.com/book/es/v2/Ramificaciones-en-Git-%C2%BFQu%C3%A9-es-una-rama%3F"]},
+{id:"pull-request", t:"Pull request", o:"PR", tipo:"universal", cat:"codigo",
+ d:"Solicitud para unir los cambios de una rama a la principal. Ahí se revisan, se comentan y se aprueban antes de entrar.",
+ u:"Es el lugar natural para que diseño revise un cambio de tokens o de componentes.",
+ pb:["02"], rel:["rama","merge","ci"], src:["GitHub Docs","https://docs.github.com/es/pull-requests"]},
+{id:"merge", t:"Merge", o:"Fusionar", tipo:"universal", cat:"codigo",
+ d:"Unir los cambios de una rama a otra. Después del merge, el cambio ya es parte de la versión principal.",
+ u:"Decidir quién puede hacer merge es uno de los cuatro acuerdos del Playbook 02.",
+ pb:["02"], rel:["pull-request","fuente-de-verdad"]},
+{id:"ci", t:"CI", o:"Continuous integration · Integración continua", tipo:"universal", cat:"codigo",
+ d:"Pruebas y builds que corren solos cada vez que alguien sube un cambio, para detectar errores antes del merge.",
+ u:"Si el test de contraste corre en CI, un color que no pasa nunca llega a producción.",
+ pb:["02","04"], rel:["test","build","drift"], src:["Martin Fowler","https://martinfowler.com/articles/continuousIntegration.html"]},
+{id:"github", t:"GitHub", o:"Plataforma", tipo:"universal", cat:"codigo",
+ d:"Plataforma para alojar repositorios Git y colaborar con pull requests, revisiones y CI.",
+ u:"No es lo mismo que Git: Git es el sistema de versiones y GitHub es uno de los servicios que lo alojan.",
+ pb:["02"], rel:["git","pull-request"], src:["GitHub Docs","https://docs.github.com/es/get-started/start-your-journey/about-github-and-git"]},
+{id:"test", t:"Test", o:"Prueba automática", tipo:"universal", cat:"codigo",
+ d:"Código que verifica que algo cumple una regla y falla si no la cumple.",
+ u:"En el Playbook 04, un test revisa el contraste de cada par de colores en los dos modos. En su primera corrida encontró un borde que no pasaba.",
+ pb:["04"], rel:["contraste","ci"]},
+{id:"changelog", t:"Changelog", o:"Registro de cambios", tipo:"universal", cat:"codigo",
+ d:"Registro, escrito para personas, de qué cambió en cada versión y por qué. Keep a Changelog propone ordenarlo por versión y por tipo de cambio (agregado, cambiado, corregido, eliminado, entre otros).",
+ u:"Si no sabes el motivo de un cambio, lo dejas marcado como pendiente: un porqué inventado es peor que ninguno.",
+ pb:["04"], rel:["semver","commit","gobernanza"], src:["Keep a Changelog","https://keepachangelog.com/es-ES/1.1.0/"]},
+{id:"semver", t:"Versionado semántico", o:"SemVer", tipo:"universal", cat:"codigo",
+ d:"Números de versión con la forma MAYOR.MENOR.PARCHE. La mayor sube cuando algo deja de ser compatible, la menor cuando se agrega algo sin romper y el parche cuando se corrige.",
+ u:"En tokens: renombrar un token semántico es cambio mayor; agregar uno es menor; ajustar un valor es parche.",
+ pb:["04"], rel:["changelog","token-semantico"], src:["semver.org","https://semver.org/lang/es/"]},
+
+/* ---------- Accesibilidad ---------- */
+{id:"wcag", t:"WCAG", o:"Web Content Accessibility Guidelines", tipo:"universal", cat:"a11y",
+ d:"Pautas del W3C para que el contenido web sea accesible. Se organizan en criterios con tres niveles de conformidad: A, AA y AAA. La versión 2.2 es de 2023.",
+ u:"Los criterios tienen número (1.4.3, 1.4.11). Citarlos por número hace que la conversación con desarrollo sea precisa.",
+ pb:["04"], rel:["contraste","nivel-aa"], src:["W3C · WCAG 2.2","https://www.w3.org/TR/WCAG22/"]},
+{id:"contraste", t:"Relación de contraste", o:"Contrast ratio", tipo:"universal", cat:"a11y",
+ d:"Cuánto se diferencia la luminancia de dos colores, de 1:1 (iguales) a 21:1 (negro sobre blanco). WCAG pide 4.5:1 para texto normal (criterio 1.4.3) y 3:1 para bordes de controles y elementos gráficos (criterio 1.4.11).",
+ u:"En el Playbook 04, el borde de los controles daba 2.62:1 y no llegaba al 3:1; se corrigió a 4.18:1.",
+ pb:["04"], rel:["wcag","test"], src:["W3C · Understanding 1.4.3","https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"]},
+{id:"nivel-aa", t:"Nivel AA", o:"Conformance level AA", tipo:"universal", cat:"a11y",
+ d:"Nivel intermedio de conformidad de WCAG, entre A (el mínimo) y AAA (el más estricto). Es el que suelen pedir las leyes y los equipos.",
+ u:"«Pasar AA» quiere decir cumplir todos los criterios de nivel A y AA.",
+ pb:["04"], rel:["wcag","contraste"]},
+
+/* ---------- IA y agentes ---------- */
+{id:"prompt", t:"Prompt", o:"Instrucción", tipo:"universal", cat:"ia",
+ d:"La instrucción que se le da a un modelo de IA: qué rol tiene, con qué datos trabaja, qué debe entregar y qué reglas sigue.",
+ u:"En los playbooks, cada clave trae un prompt copiable con los datos que tú pones <code>[entre corchetes]</code>.",
+ pb:["01","03","04"], rel:["contexto","prompting-dialectico"]},
+{id:"contexto", t:"Contexto", o:"Context", tipo:"universal", cat:"ia",
+ d:"Todo lo que el modelo tiene a la vista al responder: tu mensaje, los archivos, las reglas y el historial de la conversación. Lo que no está en el contexto, el modelo no lo sabe.",
+ u:"Por eso un archivo de reglas funciona: pone las mismas reglas en el contexto cada vez.",
+ pb:["02"], rel:["rules-md","prompt"]},
+{id:"mcp", t:"MCP", o:"Model Context Protocol", tipo:"universal", cat:"ia",
+ d:"Estándar abierto, presentado por Anthropic en 2024, para conectar asistentes de IA con herramientas y fuentes de datos externas de una forma común.",
+ u:"El Figma MCP permite que un agente lea archivos, componentes y variables de Figma directamente, en vez de que tú se los describas.",
+ pb:["02"], rel:["agente","cursor"], src:["modelcontextprotocol.io","https://modelcontextprotocol.io/docs/getting-started/intro"]},
+{id:"agente", t:"Agente de código", o:"Coding agent", tipo:"universal", cat:"ia",
+ d:"IA que trabaja dentro de un proyecto: lee archivos, ejecuta comandos, edita código y revisa el resultado, en vez de solo responder texto.",
+ u:"Claude Code y Codex son ejemplos. El Playbook 04 está hecho trabajando con uno.",
+ pb:["04"], rel:["claude-code","mcp","skill"]},
+{id:"claude-code", t:"Claude Code", o:"Herramienta de Anthropic", tipo:"universal", cat:"ia",
+ d:"Agente de código de Anthropic que trabaja sobre tus archivos, desde la terminal o desde la app.",
+ u:"Su archivo de reglas se llama <code>CLAUDE.md</code>: cumple el mismo papel que el RULES.md del Playbook 02.",
+ pb:["04"], rel:["agente","rules-md","skill"], src:["Claude Code docs","https://docs.claude.com/en/docs/claude-code/overview"]},
+{id:"cursor", t:"Cursor", o:"Editor de código con IA", tipo:"universal", cat:"ia",
+ d:"Editor de código con IA integrada que puede leer el proyecto y proponer o hacer cambios.",
+ u:"En el flujo del Playbook 02, Cursor más el Figma MCP convierten las variables de Figma en código.",
+ pb:["02"], rel:["mcp","agente"], src:["cursor.com","https://cursor.com"]},
+{id:"skill", t:"Skill", o:"Agent Skill", tipo:"universal", cat:"ia",
+ d:"Paquete de instrucciones (y a veces scripts o archivos de apoyo) que un agente como Claude carga cuando la tarea lo necesita.",
+ u:"El Playbook 03 se puede descargar como skill: el método completo queda disponible para el agente sin volver a explicarlo.",
+ pb:["03"], rel:["claude-code","contexto"], src:["Agent Skills · Claude docs","https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview"]},
+{id:"rules-md", t:"Archivo de reglas", o:"RULES.md · CLAUDE.md · Cursor rules", tipo:"convencion", cat:"ia",
+ d:"Archivo con las reglas del proyecto (carpetas, nombres, cómo usar los tokens, cómo escribir las stories) que se carga como contexto cada vez que trabajas con IA.",
+ u:"Cada herramienta lo nombra distinto: RULES.md en el Playbook 02, CLAUDE.md en Claude Code, reglas del proyecto en Cursor. Si algo se desvía, se ajusta la regla, no el resultado.",
+ pb:["02"], rel:["contexto","claude-code"], src:["Cursor · Rules","https://cursor.com/docs/context/rules"]},
+
+/* ---------- Producto y adopción ---------- */
+{id:"difusion", t:"Difusión de innovaciones", o:"Diffusion of Innovations · Rogers, 1962", tipo:"universal", cat:"producto",
+ d:"Teoría de cómo se adopta una idea nueva en un grupo con el tiempo: innovadores, adoptantes tempranos, mayoría temprana, mayoría tardía y rezagados. También explica qué la acelera: ventaja relativa, compatibilidad, simplicidad, poder probarla y que se vea.",
+ u:"Sirve para preguntarse quién adopta primero y qué tiene que ver el resto para animarse.",
+ pb:["03"], rel:["tam","utaut"]},
+{id:"tam", t:"TAM", o:"Technology Acceptance Model · Davis, 1989", tipo:"universal", cat:"producto",
+ d:"Modelo según el cual la gente adopta una tecnología según cuán útil y cuán fácil de usar la percibe.",
+ u:"Dos preguntas rápidas para cualquier propuesta: ¿se percibe útil? ¿se percibe fácil?",
+ pb:["03"], rel:["utaut","difusion"]},
+{id:"utaut", t:"UTAUT", o:"Unified Theory of Acceptance and Use of Technology · Venkatesh y otros, 2003", tipo:"universal", cat:"producto",
+ d:"Modelo que unifica varios anteriores y explica la adopción con cuatro factores: expectativa de desempeño, expectativa de esfuerzo, influencia social y condiciones facilitadoras.",
+ u:"Agrega algo que TAM no tiene: lo que hacen y esperan los demás también pesa.",
+ pb:["03"], rel:["tam","kelman"]},
+{id:"kelman", t:"Sumisión, identificación e interiorización", o:"Compliance, identification, internalization · Kelman, 1958", tipo:"universal", cat:"producto",
+ d:"Tres formas en que alguien acepta una influencia: por recompensa o castigo (sumisión), por querer parecerse o pertenecer (identificación) o porque coincide con sus valores (interiorización).",
+ u:"El mismo producto se diseña distinto según cuál de las tres buscas.",
+ pb:["03"], rel:["katz","firo"]},
+{id:"katz", t:"Funciones de las actitudes", o:"Functional approach · Katz, 1960", tipo:"universal", cat:"producto",
+ d:"Las actitudes cumplen funciones para la persona: utilitaria, de expresión de valores, de defensa del yo y de conocimiento.",
+ u:"Si sabes para qué le sirve a alguien su actitud, sabes qué tendría que ofrecerle tu diseño para cambiarla.",
+ pb:["03"], rel:["kelman","firo"]},
+{id:"firo", t:"FIRO", o:"Fundamental Interpersonal Relations Orientation · Schutz, 1958", tipo:"universal", cat:"producto",
+ d:"Teoría de tres necesidades interpersonales: inclusión (pertenecer), control (influir) y afecto (cercanía).",
+ u:"Ayuda a leer qué necesidad social está detrás de que alguien use, o no use, algo con otros.",
+ pb:["03"], rel:["kelman","katz"]},
+{id:"cialdini", t:"Principios de influencia", o:"Influence · Cialdini, 1984", tipo:"universal", cat:"producto",
+ d:"Seis principios que explican por qué decimos que sí: reciprocidad, compromiso y coherencia, prueba social, simpatía, autoridad y escasez.",
+ u:"Útiles para entender conductas, y también para reconocer cuándo un diseño los usa en contra de la persona.",
+ pb:["03"], rel:["deceptive-patterns"]},
+{id:"deceptive-patterns", t:"Patrones engañosos", o:"Deceptive patterns · antes dark patterns · Brignull", tipo:"universal", cat:"producto",
+ d:"Diseños que llevan a la persona a hacer algo que no quería: suscripciones difíciles de cancelar, casillas premarcadas, urgencias falsas.",
+ u:"La frontera del Playbook 03: influir sí, engañar no.",
+ pb:["03"], rel:["cialdini"], src:["deceptive.design","https://www.deceptive.design"]},
+{id:"piramide", t:"Principio de la pirámide", o:"The Pyramid Principle · Minto, 1987", tipo:"universal", cat:"producto",
+ d:"Forma de comunicar que empieza por la conclusión y después presenta los argumentos que la sostienen, agrupados.",
+ u:"Para presentar una decisión de diseño: primero qué recomiendas, después por qué.",
+ pb:["03"], rel:[]},
+
+/* ---------- Colaboración ---------- */
+{id:"conocimiento-tacito", t:"Conocimiento tácito", o:"Tacit knowledge · Polanyi, 1966", tipo:"universal", cat:"colab",
+ d:"Lo que sabemos hacer o reconocer pero no podemos explicar del todo con palabras. Polanyi lo resumió así: «sabemos más de lo que podemos decir».",
+ u:"Cuando alguien pide algo «moderno» o «limpio», hay conocimiento tácito detrás: aparece cuando reacciona a algo concreto.",
+ pb:["01"], rel:["objeto-frontera","reflexion-accion"]},
+{id:"reflexion-accion", t:"Reflexión en la acción", o:"Reflection-in-action · Schön, 1983", tipo:"universal", cat:"colab",
+ d:"Pensar mientras se hace y ajustar sobre la marcha, en vez de planear todo antes y ejecutar después.",
+ u:"En una revisión: pensar con el stakeholder, no para él.",
+ pb:["01"], rel:["conocimiento-tacito"]},
+{id:"objeto-frontera", t:"Objeto frontera", o:"Boundary object · Star y Griesemer, 1989", tipo:"universal", cat:"colab",
+ d:"Algo concreto que grupos distintos interpretan a su manera, pero que les sirve para coordinarse y entenderse.",
+ u:"En el Playbook 01, las imágenes generadas con IA funcionan como objeto frontera entre diseño y producto.",
+ pb:["01"], rel:["conocimiento-tacito","prompting-dialectico"]},
+{id:"labor-illusion", t:"Sesgo de percepción del trabajo", o:"Labor illusion · Buell y Norton, 2011", tipo:"universal", cat:"colab",
+ d:"Valoramos más un resultado cuando vemos el esfuerzo que hubo detrás. Growth.design lo llama labor perception bias.",
+ u:"Mostrar los supuestos y las variantes descartadas hace que una propuesta se lea como trabajo en curso compartido.",
+ pb:["01"], rel:["reflexion-accion"], src:["growth.design","https://growth.design/case-studies/labor-perception-bias"]},
+{id:"prompting-dialectico", t:"Prompting dialéctico", o:"Nombre del Playbook 01", tipo:"playbook", cat:"colab",
+ d:"Construir el prompt en vivo con el PM, con las palabras textuales del brief, para que la IA las materialice y aparezcan las diferencias de interpretación.",
+ u:"El prompt deja de ser una consulta privada y se vuelve un artefacto de alineación.",
+ pb:["01"], rel:["prompt","objeto-frontera","pm"]},
+{id:"prd", t:"PRD", o:"Product Requirements Document", tipo:"universal", cat:"colab",
+ d:"Documento que describe qué se va a construir, para quién y por qué, y qué se espera que logre.",
+ u:"Sus palabras ambiguas («moderno», «sin fricciones») son el punto de partida del Playbook 01.",
+ pb:["01"], rel:["kickoff","pm"], src:["Atlassian","https://www.atlassian.com/agile/product-management/requirements"]},
+{id:"kickoff", t:"Kickoff", o:"Reunión de arranque", tipo:"universal", cat:"colab",
+ d:"La primera reunión de un proyecto o de una iniciativa, donde se alinean objetivos, alcance y roles.",
+ u:"El Playbook 01 propone llegar con tres lecturas visuales opuestas del brief, no con una propuesta pulida.",
+ pb:["01"], rel:["prd","pm"]},
+{id:"pm", t:"PM / Product Owner", o:"Product manager", tipo:"universal", cat:"colab",
+ d:"La persona responsable de qué se construye y en qué orden. Product Owner es el nombre del rol en Scrum.",
+ u:"Según el Playbook 01, la dupla que más importa al arrancar es diseñador ↔ PM.",
+ pb:["01"], rel:["prd","kickoff"]}
+];
+
+/* ---------- render ---------- */
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const strip = s => s.replace(/<[^>]+>/g,"");
+const byId = Object.fromEntries(TERMS.map(x => [x.id, x]));
+const TIPO = {universal:"Universal", convencion:"Convención", playbook:"Del playbook"};
+let cat = "todos", q = "";
+
+document.getElementById("m-total").textContent = TERMS.length + " términos, en " + Object.keys(CATS).length + " temas.";
+
+const chips = document.getElementById("chips");
+[["todos","Todos"], ...Object.entries(CATS)].forEach(([k,v]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip" + (k===cat ? " on" : ""); b.dataset.k = k;
+  b.textContent = v; b.setAttribute("aria-pressed", k===cat);
+  b.onclick = () => { cat = k; chips.querySelectorAll(".chip").forEach(c => { c.classList.toggle("on", c.dataset.k===k); c.setAttribute("aria-pressed", c.dataset.k===k); }); render(); };
+  chips.appendChild(b);
+});
+document.getElementById("q").addEventListener("input", e => { q = norm(e.target.value.trim()); render(); });
+
+function entry(x){
+  const pbs = x.pb.map(n => PB[n][2] === false ? `<span class="pb pb-off">${PB[n][1]} (próximamente)</span>` : `<a class="pb" href="${PB[n][0]}">${PB[n][1]}</a>`).join(" · ");
+  const rel = (x.rel||[]).filter(r => byId[r]).map(r => `<a href="#${r}" data-rel="${r}">${byId[r].t}</a>`).join(", ");
+  const src = x.src ? `<span><span class="lbl">Fuente</span><a href="${x.src[1]}" target="_blank" rel="noopener">${x.src[0]} ↗</a></span>` : "";
+  return `<article class="entry" id="${x.id}">
+    <div>
+      <h3>${x.t}</h3>
+      <div class="orig">${x.o}</div>
+      <span class="tag ${x.tipo}">${TIPO[x.tipo]}</span><span class="tag cat">${CATS[x.cat]}</span>
+    </div>
+    <div>
+      <p class="def">${x.d}</p>
+      <p class="uso"><b>En la práctica</b>${x.u}</p>
+      <div class="foot-e">
+        <span><span class="lbl">Aparece en</span>${pbs}</span>
+        ${rel ? `<span><span class="lbl">Ver también</span>${rel}</span>` : ""}
+        ${src}
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const list = TERMS
+    .filter(x => cat==="todos" || x.cat===cat)
+    .filter(x => !q || norm(x.t + " " + x.o + " " + strip(x.d) + " " + strip(x.u)).includes(q))
+    .sort((a,b) => norm(a.t).localeCompare(norm(b.t), "es"));
+  const groups = {};
+  list.forEach(x => { const L = norm(x.t)[0].toUpperCase(); (groups[L] = groups[L] || []).push(x); });
+  document.getElementById("list").innerHTML = list.length
+    ? Object.entries(groups).map(([L, xs]) => `<section class="group" id="letra-${L}"><h2 class="group-letter">${L}</h2>${xs.map(entry).join("")}</section>`).join("")
+    : `<p class="empty">No hay términos con «${document.getElementById("q").value}». Si falta uno, se agrega.</p>`;
+  document.getElementById("count").textContent = list.length + " de " + TERMS.length;
+  document.getElementById("letters").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+    .map(L => groups[L] ? `<a href="#letra-${L}">${L}</a>` : `<span aria-hidden="true">${L}</span>`).join("");
+}
+
+/* "Ver también": si el término está oculto por un filtro, limpia filtros antes de saltar */
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-rel]");
+  if (!a || document.getElementById(a.dataset.rel)) return;
+  e.preventDefault();
+  cat = "todos"; q = ""; document.getElementById("q").value = "";
+  chips.querySelectorAll(".chip").forEach(c => { c.classList.toggle("on", c.dataset.k==="todos"); c.setAttribute("aria-pressed", c.dataset.k==="todos"); });
+  render();
+  location.hash = a.dataset.rel;
+});
+
+document.getElementById("q").value = ""; /* el navegador a veces restaura la búsqueda anterior */
+render();
+/* que el término al que se salta no quede debajo de la barra fija */
+const setStick = () => document.documentElement.style.setProperty("--stick", document.querySelector(".tools").offsetHeight + document.querySelector("nav.top").offsetHeight + "px");
+setStick(); window.addEventListener("resize", setStick);
+
+/* enlace directo a un término (diccionario.html#mcp): saltar cuando ya cargaron las fuentes */
+window.addEventListener("load", () => {
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if (el) el.scrollIntoView({behavior:"instant", block:"start"});
+});
+</script>
+</body>
+</html>
