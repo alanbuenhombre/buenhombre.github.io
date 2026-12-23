@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>5 Minutos Más</title>
+<meta name="description" content="Ya apagaron la luz. Tres vueltas más y a dormir. Carrera de juguetes en 3D: derrapa, vuela y choca en un cuarto de noche.">
+<meta name="author" content="Alan Buenhombre">
+<meta name="theme-color" content="#14080c">
+<link rel="canonical" href="https://buenhombre.design/5-minutos-mas/">
+<link rel="icon" href="icono.png" type="image/png">
+<link rel="apple-touch-icon" href="icono.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alan Buenhombre">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="5 Minutos Más">
+<meta property="og:description" content="Ya apagaron la luz. Tres vueltas más y a dormir. Carrera de juguetes en 3D: derrapa, vuela y choca en un cuarto de noche.">
+<meta property="og:url" content="https://buenhombre.design/5-minutos-mas/">
+<meta property="og:image" content="https://buenhombre.design/5-minutos-mas/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de 5 Minutos Más junto al camión de basura de juguete, de noche">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="5 Minutos Más">
+<meta name="twitter:description" content="Ya apagaron la luz. Tres vueltas más y a dormir. Carrera de juguetes en 3D: derrapa, vuela y choca en un cuarto de noche.">
+<meta name="twitter:image" content="https://buenhombre.design/5-minutos-mas/og.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,700;0,900;1,800;1,900&family=Montserrat:ital,wght@0,500;0,700;1,500;1,800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js","three/addons/":"./js/lib/three/","cannon-es":"./js/lib/cannon-es.js"}}</script>
+<link rel="modulepreload" href="js/lib/three.module.min.js">
+<link rel="modulepreload" href="js/lib/three.core.min.js">
+</head><body class="ini">
+<canvas id="c" tabindex="0" aria-label="Carrera de carros de juguete"></canvas>
+<div id="hud">
+  <div class="tl"><p class="et" id="ev">Vueltas</p><div class="fila"><div id="vuelta" class="n"></div><i class="de">3</i><div class="lp" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+  <div class="tc"><p class="et" id="ec">Tu récord</p><div id="crono" class="n"></div><span id="dif"></span></div>
+  <div class="tr"><p class="et" id="ep">Rivales</p><div class="fila"><div id="pos" class="n"></div><i class="de">4</i></div></div>
+  <div class="nav"><p class="et ra">Navegación</p><canvas id="mapa" width="260" height="220"></canvas><div class="odo"><div id="pts" class="n"></div><span class="et">Puntos</span></div></div>
+  <div class="br"><p class="et ra">Velocidad<span>km/h</span></p><div id="vel" class="n"></div><div class="luces" aria-hidden="true"><b id="lt">Turbo</b><b id="ld">Derrape</b><b id="la">Aire</b><b id="lu" class="ult">Última vuelta</b></div><p class="et ta">Tacómetro<small>×1000 rpm</small><span>Marcha</span></p><div class="rv"><div class="rb"><div id="rpm"></div><div class="esc" aria-hidden="true"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><div id="mar" class="n"></div></div><div class="tb"><span class="et">Turbo</span><div id="tur"></div><div id="tup" class="n"></div><em>%</em></div></div>
+  <div id="combo" hidden><div id="cn" class="n"></div><span id="cx" class="et">Derrape</span></div>
+  <div id="avisos" aria-live="polite"></div>
+  <div class="bot"><button id="bp" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5l-2 14h4l2-14zM15 5l-2 14h4l2-14z"/></svg></button><button id="bm" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12.500 5v14L7.500 14.500H4z"/><path class="o" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/></svg></button></div>
+</div>
+<div id="onos" aria-hidden="true"></div>
+<div id="sub" aria-live="polite"></div>
+<div id="cuenta" aria-live="assertive"></div>
+<div id="vol" hidden aria-hidden="true"><i></i></div>
+<button id="btb" class="ar" hidden><span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10h9l9 14-9 14h-9l9-14zM25 10h9l9 14-9 14h-9l9-14z"/></svg>Turbo</span></button><button id="bdr" class="ar r" hidden><span><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o" d="M8 38c2-14 10-22 26-22"/><path d="M29 6l13 10-13 10z"/><path class="o f" d="M18 41c1-8 6-13 14-14"/></svg>Derrape</span></button>
+<section id="tit">
+  <h1 id="lg" aria-label="5 Minutos Más, JDM Cars Online"><span><img src="a/logo-0.webp" width="1314" height="936" alt=""><img src="a/logo-1.webp" width="1314" height="936" alt=""><img src="a/logo-2.webp" width="1314" height="936" alt=""><img src="a/logo-3.webp" width="1314" height="936" alt=""><img src="a/logo-4.webp" width="1314" height="936" alt=""><img src="a/logo-5.webp" width="1314" height="936" alt=""></span></h1>
+  <p>Ya apagaron la luz. Tres vueltas más y a dormir.</p>
+  <button id="go" disabled><span>Cargando</span><em id="bar"></em></button>
+  <dl id="ayuda"></dl>
+</section>
+<section id="fin" hidden><p id="fp"></p><h2 id="ft"></h2><div id="fd"></div><p id="fq"></p><div class="dos"><button id="re"><span>Otra vez</span><em></em></button><button id="do" class="g"><span>Ir a dormir</span><em></em></button></div></section>
+<button id="noc" hidden><span id="noh" class="n" aria-hidden="true"></span><b>Buenas noches…</b><small>Toca para despertar</small></button>
+<section id="pau" hidden><h2>Pausa</h2><button id="se"><span>Seguir</span><em></em></button><button id="ri" class="g"><span>Reiniciar</span><em></em></button></section>
+<script type="module" src="js/main.js"></script>
+</body></html>
