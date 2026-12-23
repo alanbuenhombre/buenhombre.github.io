@@ -79,18 +79,17 @@ async function cargar() {
 /* ---------- Modelos ---------- */
 const MOD = {};
 function modelos(sc, calca) {
-  const mats = {}, pin = (m) => { if (mats[m.name]) return mats[m.name]; const n = m.name, p = n.startsWith('pintura') || n === 'plastico_blanco' || n === 'lima';
+  const mats = {}, pin = (m) => { if (mats[m.name]) return mats[m.name]; const n = m.name, p = n.startsWith('pintura') || n === 'plastico_blanco' || n === 'lima' || n === 'llama' || n === 'naranja';
     const q = new THREE.MeshPhysicalMaterial({ color: m.color, roughness: m.roughness, metalness: m.metalness, clearcoat: p ? 1 : n === 'vidrio_negro' ? 1 : 0, clearcoatRoughness: .08, envMapIntensity: 1 });
     if (n === 'faro' || (n === 'plata' && false)) { q.emissive.set(0xfff0d0); q.emissiveIntensity = 6; } if (n === 'stop') { q.emissive.set(0xff1010); q.emissiveIntensity = 3.2; } if (n === 'ambar') { q.emissive.set(0xff7a00); q.emissiveIntensity = 1.2; q.transparent = true; q.opacity = .92; A.ambar = q; }
-    if (n === 'pintura_roja') { q.onBeforeCompile = null; }
+    if (n === 'niebla') { q.emissive.set(0xffb020); q.emissiveIntensity = 1.1; } if (n === 'filete' || n === 'llama') { q.polygonOffset = true; q.polygonOffsetFactor = n === 'llama' ? -3 : -2; }
     return mats[n] = dinamico(q); };
   sc.updateMatrixWorld(true);
   for (const o of [...sc.children]) { o.traverse((m) => { if (m.isMesh) { m.material = pin(m.material); m.castShadow = m.receiveShadow = true; } }); o.position.set(0, 0, 0); MOD[o.name] = o; }
   const dec = dinamico(new THREE.MeshPhysicalMaterial({ map: calca, transparent: true, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, polygonOffset: true, polygonOffsetFactor: -2 }));
-  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .719), dec); d.position.set(s * .553, 1.125, -.64); d.rotation.y = s * Math.PI / 2; d.receiveShadow = true; MOD.camion.add(d); }
-  const fr = dinamico(new THREE.MeshStandardMaterial({ color: 0xf0e4de, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 })), est = (w, h, y, z, s, r = 0) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), fr); d.position.set(s * .533, y, z); d.rotation.set(0, s * Math.PI / 2, 0); d.rotateZ(r); MOD.camion.add(d); };
-  for (const s of [-1, 1]) { est(.12, .24, .49, .01, s); est(.12, .24, .49, .15, s); est(.12, .065, .80, .42, s); for (let i = 0; i < 4; i++) est(.02, .065, .80, .51 + i * .035, s); est(.24, .065, .80, .76, s); est(.2, .065, .76, .955, s, s * .42); }
-  for (const s of [-1, 1]) for (const [y, z, c, w, h] of [[.56, 1.105, 0xfff0d2, .19, .10], [.35, -1.628, 0xff1212, .24, .075]]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(z > 0 ? 7 : 3), polygonOffset: true, polygonOffsetFactor: -2 })); d.position.set(s * .37, y, z); if (z < 0) { d.rotation.y = Math.PI; d.name = 'stop'; } MOD.camion.add(d); }
+  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.06, .6625), dec); d.position.set(s * .5585, 1.152, -.625); d.rotation.y = s * Math.PI / 2; d.receiveShadow = true; MOD.camion.add(d); }
+  const pil = new THREE.CircleGeometry(.05, 24), pim = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff1212).multiplyScalar(3), polygonOffset: true, polygonOffsetFactor: -2 }); // pilotos: crecen al frenar
+  for (const x of [-.42, -.255, .255, .42]) { const d = new THREE.Mesh(pil, pim); d.position.set(x, .42, -1.893); d.rotation.y = Math.PI; d.name = 'stop'; MOD.camion.add(d); }
   // gráfica propia del cupé
   const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#1f45d6'; g.fillRect(70, 0, 46, 512); g.fillStyle = '#111'; g.fillRect(126, 0, 12, 512); const ct = new THREE.CanvasTexture(c); ct.colorSpace = THREE.SRGBColorSpace;
   const fj = new THREE.Mesh(new THREE.PlaneGeometry(.5, .62), dinamico(new THREE.MeshPhysicalMaterial({ map: ct, transparent: true, clearcoat: 1, roughness: .3, polygonOffset: true, polygonOffsetFactor: -3 }))); fj.rotation.x = -Math.PI / 2 + .12; fj.position.set(0, .765, .83); MOD.cupe.add(fj);
@@ -407,12 +406,14 @@ const cp = new V3(-20, 3, 44), ct = new V3(), fc = { yaw: 0, fov: 62 };
 function pintar(a, dt) {
   if (!a.g.visible) return; const f = [Math.sin(a.yaw), Math.cos(a.yaw)], tie = a.aire <= 0; const g1 = tie ? K.suelo(a.x + f[0], a.z + f[1], a.y + .4) : 0, g0 = tie ? K.suelo(a.x - f[0], a.z - f[1], a.y + .4) : 0; const pt = tie ? Math.atan2(cl(g1 - g0, -1.9, 1.9), 2) : cl(Math.atan2(a.vy, 20) * .9, -.6, .6);
   a.pit = damp(a.pit, pt, tie ? 16 : 5, dt); const la = (a.w || 0) * a.v; a.roll = damp(a.roll, cl(la * (a.id ? .0052 : .0036), a.id ? -.2 : -.13, a.id ? .2 : .13) + (a.aire > .1 ? -a.st * .5 : 0), 8, dt);
-  a.sqv += (-a.sq * 260 - a.sqv * 13) * dt; a.sq = cl(a.sq + a.sqv * dt, -.28, .22); a.g.position.set(a.x, a.y, a.z); a.g.rotation.set(-a.pit, a.yaw, 0, 'YXZ'); a.cu.rotation.set(cl((a.vf0 - a.vf || 0) * .25, -.06, .07), 0, a.roll); a.vf0 = a.vf; const sq = a.sq * .5 + Math.sin(T * 47 + a.id) * .004 * a.v / 18; a.cu.scale.set(1 - sq * .35, 1 + sq, 1 - sq * .2);
+  a.sqv += (-a.sq * 260 - a.sqv * 13) * dt; a.sq = cl(a.sq + a.sqv * dt, -.28, .22); { // la trompa y el labio no atraviesan el piso al caer de nariz
+    const s = Math.sin(tie ? a.pit - pt : a.pit), alto = tie ? 0 : Math.max(0, a.y - K.suelo(a.x, a.z, a.y)); a.g.position.set(a.x, a.y + Math.max(0, Math.max(-s * 1.75 - .15, -s * 1.02, s * 1.02) - alto), a.z); }
+  a.g.rotation.set(-a.pit, a.yaw, 0, 'YXZ'); a.cu.rotation.set(cl((a.vf0 - a.vf || 0) * .25, -.06, .07), 0, a.roll); a.vf0 = a.vf; const sq = a.sq * .5 + Math.sin(T * 47 + a.id) * .004 * a.v / 18; a.cu.scale.set(1 - sq * .35, 1 + sq, 1 - sq * .2);
   a.rg = (a.rg || 0) + a.vf * dt / (a.d.r * 1.18); for (const r of a.ru) { r.giro.rotation.x = r.s < 0 ? a.rg : a.rg; if (r.d) r.p.rotation.y = -a.st * .42 * (a.drift ? -.6 : 1); }
   if (a.escudo > 0) a.cu.visible = Math.floor(a.escudo * 12) % 2 === 0; else a.cu.visible = true; for (const r of a.ru) r.p.visible = a.cu.visible; // en el reingreso parpadea el carro entero
   const y = a.y + .035, n = a.d.neon, h = cl(1 - (a.y - K.suelo(a.x, a.z, 0)) / 3, 0, 1), ty = a.tur > 1 ? 1.5 : 1;
   if (tie || h > 0) luzq(_a.set(a.x, (tie ? a.y : K.suelo(a.x, a.z, 0)) + .27, a.z), 0, 3.6, 5.2, a.yaw, n[0] * .42 * ty * h, n[1] * .42 * ty * h, n[2] * .42 * ty * h, true);
-  const cx = Math.cos(a.yaw), sz = -Math.sin(a.yaw), at = a.id ? 1.45 : 1.98; for (const s of [-1, 1]) { const o = s * .43; luzq(_a.set(a.x + f[0] * 1.42 + cx * o, a.y + .72, a.z + f[1] * 1.42 + sz * o), 0, .85, .85, 0, .8, .68, .48); luzq(_a.set(a.x - f[0] * at + cx * o, a.y + (a.id ? .64 : .62), a.z - f[1] * at + sz * o), 0, a.br ? 1.1 : .62, a.br ? .9 : .46, 0, a.br ? 2.4 : .7, .02, .02); }
+  const cx = Math.cos(a.yaw), sz = -Math.sin(a.yaw), at = a.id ? 1.45 : 2.24; for (const s of [-1, 1]) { const o = s * .43; luzq(_a.set(a.x + f[0] * 1.42 + cx * o, a.y + .72, a.z + f[1] * 1.42 + sz * o), 0, .85, .85, 0, .8, .68, .48); luzq(_a.set(a.x - f[0] * at + cx * o, a.y + (a.id ? .64 : .50), a.z - f[1] * at + sz * o), 0, a.br ? 1.1 : .62, a.br ? .9 : .46, 0, a.br ? 2.4 : .7, .02, .02); }
   if (a.id) luzq(_a.set(a.x + f[0] * 4.6, y + .23, a.z + f[1] * 4.6), 0, 3.4, 7, a.yaw, .16, .14, .10, true);
   if (a.tur > 1) for (const s of [-.3, .3]) for (let i = 0; i < 4; i++) { const q = i / 4 * dt; part(a.x - f[0] * (at - .05) + cx * s - a.vx * q, a.y + (a.id ? .45 : .28), a.z - f[1] * (at - .05) + sz * s - a.vz * q, a.vx * .8 + rnd(-.3, .3), rnd(-.1, .3), a.vz * .8 + rnd(-.3, .3), rnd(.10, .24), rnd(.05, .16), ...(a.tur > 1.5 ? [2.6, .4, 1.2] : [.4, .9, 3.2]), 0, .001, -.5); }
   const dz = a.drift && tie && a.v > 7; for (const [k, s] of [[0, -1], [1, 1]]) { const wx = a.x + f[0] * a.d.ax[0] * 1.18 + cx * s * a.d.tr * 1.18, wz = a.z + f[1] * a.d.ax[0] * 1.18 + sz * s * a.d.tr * 1.18; marca(a, k, wx, wz, dz && a.y < .5 ? .62 : 0);
@@ -420,7 +421,7 @@ function pintar(a, dt) {
 }
 function camara(dt, real) {
   const a = jug, f = L.u; let foc = 5, ap = .30, fov = 62;
-  if (est === 'titulo' || est === 'carga') { const t = performance.now() / 1000, y = a.yaw + Math.PI * .80 - .04 + Math.sin(t * .13) * .24; const r = innerWidth < innerHeight ? 7.4 : 5.6; cp.set(a.x - Math.sin(y) * r, 1.25 + Math.sin(t * .2) * .3, a.z - Math.cos(y) * r); const lat = innerWidth < innerHeight ? 0 : -1.55; ct.set(a.x + Math.cos(y) * lat * -1, innerWidth < innerHeight ? .1 : .72, a.z + Math.sin(y) * lat); cam.position.copy(cp); cam.lookAt(ct); fov = 44; foc = r - .3; ap = 1.0; }
+  if (est === 'titulo' || est === 'carga') { const t = performance.now() / 1000, y = a.yaw + Math.PI * .80 - .04 + Math.sin(t * .13) * .24; const r = innerWidth < innerHeight ? 7.4 : 5.6; cp.set(a.x - Math.sin(y) * r, 1.25 + Math.sin(t * .2) * .3, a.z - Math.cos(y) * r); const lat = innerWidth < innerHeight ? 0 : -1.55; ct.set(a.x + Math.cos(y) * lat * -1, innerWidth < innerHeight ? .1 : .72, a.z + Math.sin(y) * lat); cam.position.copy(cp); cam.lookAt(ct); fov = 44; foc = r - .85; ap = .9; }
   else if (est === 'cuenta') { const t = tc < 0 ? Math.min(0, intT * .2 - 1.2) : tc / .85, s = [Math.sin(a.yaw), Math.cos(a.yaw)]; if (t < 1) { cp.set(a.x + s[0] * (4.6 - t) + 1.2, .75, a.z + s[1] * 3 + 2.4 - t * .7); ct.set(a.x, .95, a.z); fov = 40; } else if (t < 2) { const u = t - 1; cp.set(a.x + 1 - u * 2.2, .55, a.z - 3.1); ct.set(a.x + 1.4, .7, a.z); fov = 46; } else { const u = sm(2, 3.1, t); cp.set(a.x - s[0] * mix(9, 4.9, u), mix(4.4, 2.35, u), a.z - s[1] * mix(9, 4.9, u)); ct.set(a.x + s[0] * 5, .9, a.z + s[1] * 5); fov = mix(50, 62, u); } fc.yaw = a.yaw; cam.position.copy(cp); cam.lookAt(ct); foc = cp.distanceTo(_a.set(a.x, 1, a.z)); ap = .9; }
   else if (cine && est === 'carrera') { cine.t += real; const t = cine.t; ct.set(a.x, a.y + .9, a.z); if (cine.k === 1) cp.set(a.x - 6.5 + t * 1.6, a.y + .5 - t * .5, a.z + 2.6 - t * 1.2); else if (cine.k === 2) cp.set(-15 - t * 2, 19 - t * 3, -31 + t); else cp.set(-25 - t * 1.5, 1.3, -33.9); cam.position.copy(cp); cam.lookAt(ct); fov = [20, 34, 25][cine.k] + t * [22, 16, 12][cine.k]; foc = cp.distanceTo(ct); ap = .8; f.uBar.value = damp(f.uBar.value, .09, 14, real); if (t > 1.5 || (t > .2 && a.aire <= 0)) { cine = null; fc.yaw = a.yaw; esFin = 0; } }
   else {
@@ -439,7 +440,7 @@ function luces() {
   const k = cine && est === 'carrera' ? 1 : est === 'titulo' || est === 'carga' ? .3 : 0; A.set1.intensity = damp(A.set1.intensity, 50 * k * v, 20, 1 / 60); A.set2.intensity = damp(A.set2.intensity, 62 * k * v, 20, 1 / 60);
   if (k) { _a.set(cam.position.x - a.x, 0, cam.position.z - a.z).normalize(); A.set1.position.set(a.x + _a.x * 4 - _a.z * 2.4, a.y + 3.4, a.z + _a.z * 4 + _a.x * 2.4); A.set2.position.set(a.x - _a.x * 3 + _a.z * 3, a.y + 2.6, a.z - _a.z * 3 - _a.x * 3); }
   if (A.enCine !== !!cine) { A.enCine = !!cine; document.body.classList.toggle('cine', A.enCine); }
-  if (a.d.stop) for (const o of a.d.stop) o.scale.y = a.br ? 1.7 : 1;
+  if (a.d.stop) for (const o of a.d.stop) o.scale.setScalar(a.br ? 1.35 : 1);
   const q = A.sol; q.target.position.set(a.x + Math.sin(fc.yaw) * 7, 0, a.z + Math.cos(fc.yaw) * 7); q.position.copy(q.target.position).addScaledVector(SOL, -45);
   if (A.tap.pelo) { const p = A.tap.pelo; p.position.set(cam.position.x + Math.sin(fc.yaw) * 9, 0, cam.position.z + Math.cos(fc.yaw) * 9); p.visible = p.position.x > K.RUG[0] - 18 && p.position.x < K.RUG[2] + 18 && p.position.z > K.RUG[1] - 18 && p.position.z < K.RUG[3] + 18; }
 }
