@@ -146,11 +146,11 @@ export class Lente {
   render(scene, cam) {
     const r = this.r; this.du.nr.value = cam.near; this.du.fr.value = cam.far;
     r.setRenderTarget(this.main); r.clear(); r.render(scene, cam);
-    let src = this.main; const D = this.down.uniforms;
+    const im = (this.extra && this.extra(r, scene, cam)) || this.main; let src = im; const D = this.down.uniforms;
     this.mips.forEach((m, i) => { D.t.value = src.texture; D.px.value.set(.5 / src.width, .5 / src.height); D.k.value = i ? 0 : 1; this.pass(this.down, m); src = m; });
     let hi = this.mips[5]; const Q = this.up.uniforms;
     for (let i = 4; i >= 0; i--) { Q.t.value = hi.texture; Q.px.value.set(1 / hi.width, 1 / hi.height); Q.b.value = this.mips[i].texture; this.pass(this.up, this.ups[i]); hi = this.ups[i]; }
     this.dofM.uniforms.t.value = this.mips[0].texture; this.dofM.uniforms.px.value.set(1.6 / 900 * (this.h / this.w), 1.6 / 900); this.pass(this.dofM, this.dof);
-    this.u.t.value = this.main.texture; this.u.bl.value = hi.texture; this.u.dofT.value = this.dof.texture; this.pass(this.fin, null);
+    this.u.t.value = im.texture; this.u.bl.value = hi.texture; this.u.dofT.value = this.dof.texture; this.pass(this.fin, null);
   }
 }
