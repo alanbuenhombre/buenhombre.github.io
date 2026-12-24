@@ -5,9 +5,9 @@ const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.
 //    g
 //  e   c
 //    d
-const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', Y: 'bcdfg', A: 'abcefg', N: 'abcef', ' ': '' };
+export const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', Y: 'bcdfg', A: 'abcefg', N: 'abcef', ' ': '' };
 const LET = 'abcdefg';
-function formas(W, H, t, g) { // siete piezas con las puntas en diagonal y las esquinas recogidas, como las letras del pin
+export function formas(W, H, t, g) { // siete piezas con las puntas en diagonal y las esquinas recogidas, como las letras del pin
   const c = t * .62, m = H / 2, h = c / 2, q = t / 2, P = (a) => 'M' + a.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z', fx = (a) => a.map(([x, y]) => [W - x, y]), fy = (a) => a.map(([x, y]) => [x, H - y]);
   const a = [[c + g, 0], [W - c - g, 0], [W - h - g, h], [W - t - g, t], [t + g, t], [h + g, h]], f = [[0, c + g], [h, h + g], [t, t + g], [t, m - q - g * .4], [q * .55, m - g * 1.1], [0, m - g * 1.9]];
   return [a, fx(f), fx(fy(f)), fy(a), fy(f), f, [[q * .8 + g, m], [t + g, m - q], [W - t - g, m - q], [W - q * .8 - g, m], [W - t - g, m + q], [t + g, m + q]]].map(P);

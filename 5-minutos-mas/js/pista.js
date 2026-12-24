@@ -1,7 +1,7 @@
-// Circuito: posiciones por distancia, alturas de la rampa y obstáculos fijos.
-export let L = 0, N = 0, PTS, TAN, CUR, HALF, RUG, W;
-export function cargar(m) {
-  W = m; PTS = m.pista.pts; N = PTS.length; L = N; HALF = m.pista.half; RUG = m.pista.rug;
+// Circuito: posiciones por distancia, alturas de la rampa y obstáculos fijos. Los datos llegan del nivel que se cargue.
+export let L = 0, N = 0, PTS, TAN, CUR, HALF, RUG, W, LIM;
+export function cargar(m, niv) {
+  W = m; RZ = niv.salto.z; LIM = niv.limites; CAJAS.length = CIRC.length = 0; CAJAS.push(...niv.cajas); CIRC.push(...niv.circ); PTS = m.pista.pts; N = PTS.length; L = N; HALF = m.pista.half; RUG = m.pista.rug;
   TAN = PTS.map((_, i) => { const a = PTS[(i + N - 2) % N], b = PTS[(i + 2) % N], x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z); return [x / l, z / l]; });
   CUR = PTS.map((_, i) => { const a = TAN[(i + N - 3) % N], b = TAN[(i + 3) % N]; return Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]) / 6; });
 }
@@ -13,8 +13,13 @@ export function cerca(x, z, i0, w = 14) {
   let best = 1e9, bi = i0; for (let k = -w; k <= w; k++) { const i = (i0 + k + N) % N, d = (PTS[i][0] - x) ** 2 + (PTS[i][1] - z) ** 2; if (d < best) { best = d; bi = i; } }
   return [bi, Math.sqrt(best)];
 }
+export function centro(x, z, i0) { // punto más cercano sobre la línea, sin saltar de un punto al siguiente
+  const i = cerca(x, z, i0)[0]; let best = 1e9, r = PTS[i];
+  for (const k of [i - 1, i]) { const a = PTS[(k + N) % N], b = PTS[(k + 1 + N) % N], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), px = a[0] + dx * t, pz = a[1] + dz * t, d = (px - x) ** 2 + (pz - z) ** 2; if (d < best) { best = d; r = [px, pz]; } }
+  return r;
+}
 export function indice(x, z) { return cerca(x, z, 0, N >> 1)[0]; }
-const RZ = -36;
+let RZ = -36;
 export const rampa = (x) => { const [a, b, h, p] = W.ramp; return x < b || x > a + 6.5 ? -1 : .12 + h * Math.max(0, Math.min(1, (a - x) / (a - b))) ** p; };
 export const enRampa = (x, z) => Math.abs(z - RZ) < 2.62 && x >= W.ramp[1] && x <= W.ramp[0] + 6;
 export function suelo(x, z, y) {
@@ -22,25 +27,15 @@ export function suelo(x, z, y) {
   if (enRampa(x, z)) { const r = rampa(x); if (y > r - 1.1) g = Math.max(g, r); }
   return g;
 }
-// [x, z, medio x, medio z, giro, alto]
-export const CAJAS = [
-  [61.4, 21.5, 3.6, 24, 0, 60], [-5.5, -22, 6.6, 4.9, 0, 6.5], [-29.5, -49, 5.6, 5.2, 0, 17], [24, -50, 8.2, 3.6, 0, 11], [-3, -47, 9.4, 3.3, -.15, 6.5],
-  [-37.5, -3.5, 1.6, 1.6, 0, 13], [-62.5, -3.5, 1.6, 1.6, 0, 13], [-37.5, -46.5, 1.6, 1.6, 0, 18], [-62.5, -46.5, 1.6, 1.6, 0, 18],
-  [44, 46, 5, 1.7, 0, 15], [52, 42, 5, 1.7, 0, 9], [-16, 50, 5, 1.7, 0, 12], [-62, 46, 5, 1.7, 0, 9],
-  [-12, 9.5, 1.3, 2.4, 0, 3.4], [-12, 3.9, 1.3, 2.4, .05, 3.4], [-12, -1.7, 1.3, 2.4, .1, 3.4],
-  [-8, 35.1, 1.55, .8, 0, 9.5], [-8, 44.9, 1.55, .8, 0, 9.5], [57, 48.6, 6, 1.6, 0, 3.2],
-];
-export const CIRC = [[38.8, 22.5, 3.9, 8], [2, -36, 5.7, 9], [-22, -49, 5.2, 10], [-8, -50, 3.2, 6], [56, -46, 8.2, 23], [-38, 11, 4.3, 14], [40.5, -48.6, 6.6, 16]];
-export function preparar() { // lápiz, vitral y edificios, tomados de la misma escena
-  const lap = (x, z, a, l) => CAJAS.push([x + Math.sin(a) * l / 2, z + Math.cos(a) * l / 2, .6, l / 2, a, 1.3]);
-  lap(-52, 6, .3, 13);
-  for (const c of W.torres) CAJAS.push(c); for (const c of W.circ || []) CIRC.push(c);
+export const CAJAS = [], CIRC = []; // [x, z, medio x, medio z, giro, alto] y [x, z, radio, alto]
+export function preparar() { // edificios y arco, tomados de la misma escena de Blender
+  CAJAS.push(...(W.torres || [])); CIRC.push(...(W.circ || [])); if (!W.arch) return;
   const { p, yaw } = W.arch, c = Math.cos(yaw), s = Math.sin(yaw);
   for (const k of [-1, 1]) CAJAS.push([p[0] + c * 4.15 * k, p[1] - s * 4.15 * k, .22, 6.2, yaw, 8.5]);
 }
 export function chocar(o, r) { // empuja un círculo fuera de lo fijo; devuelve fuerza del golpe
   let hit = 0; const push = (nx, nz, d) => { o.x += nx * d; o.z += nz * d; const v = o.vx * nx + o.vz * nz; if (v < 0) { o.vx -= nx * v * 1.35; o.vz -= nz * v * 1.35; hit = Math.max(hit, -v); } };
-  if (o.x < -64 + r) push(1, 0, -64 + r - o.x); if (o.x > 64 - r) push(-1, 0, o.x - 64 + r); if (o.z < -54 + r) push(0, 1, -54 + r - o.z); if (o.z > 53 - r) push(0, -1, o.z - 53 + r);
+  const [x0, x1, z0, z1] = LIM; if (o.x < x0 + r) push(1, 0, x0 + r - o.x); if (o.x > x1 - r) push(-1, 0, o.x - x1 + r); if (o.z < z0 + r) push(0, 1, z0 + r - o.z); if (o.z > z1 - r) push(0, -1, o.z - z1 + r);
   for (const [x, z, R, h] of CIRC) { if (o.y > h) continue; const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz), m = R + r; if (d < m && d > .001) push(dx / d, dz / d, m - d); }
   for (const [x, z, hx, hz, a, h] of CAJAS) {
     if (!hx || o.y > h) continue; const dx = o.x - x, dz = o.z - z, c = Math.cos(a), s = Math.sin(a), lx = dx * c - dz * s, lz = dx * s + dz * c;
