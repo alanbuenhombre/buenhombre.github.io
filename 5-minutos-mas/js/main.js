@@ -454,12 +454,13 @@ $('ta').onclick = abrirTaller; $('el').onclick = () => cerrarTaller(true); $('vo
 function pasoTaller(real) { TA.paso(real); GL.paso(real); for (const q of DAT) if (Math.abs(q.v - q.m) > .01) { q.v = calmo ? q.m : damp(q.v, q.m, 9, real); q.h(q.v / 10); } }
 
 /* ---------- Controles: teclado, mouse, táctil y mando ---------- */
+const DEDO = 84; // píxeles que recorre el dedo hasta girar del todo; si se pasa, el centro lo sigue y al devolverse responde de una
 const te = {}, toq = new Map(); let guia = null, tX = 0, dir = 0, bT = false, bD = false, mX = 0, raton = false;
 const MAPA = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'b', KeyS: 'b', ArrowUp: 'u', KeyW: 'u', Space: 't', ShiftLeft: 'd', ShiftRight: 'd', KeyX: 'x', ControlLeft: 'x' };
 addEventListener('keydown', (e) => { if (est === 'taller') { if (e.code === 'ArrowLeft' || e.code === 'KeyA') otro(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') otro(1); else if (e.code === 'Escape') cerrarTaller(false); return; } const k = MAPA[e.code]; if (k && est !== 'titulo' && $('fin').hidden) { te[k] = true; if (e.target.tagName !== 'BUTTON' || k !== 't') e.preventDefault(); } if (e.repeat) return; if (e.code === 'KeyP' || e.code === 'Escape') pausar(); if (e.code === 'KeyM') mudo(); if (e.code === 'KeyR' && est === 'carrera' && !jug.muerto) { base(jug, jug.idx); jug.escudo = 1.5; } });
 addEventListener('keyup', (e) => { const k = MAPA[e.code]; if (k) te[k] = false; }); addEventListener('blur', () => { for (const k in te) te[k] = false; toq.clear(); guia = null; bT = bD = false; });
 const cv = $('c'); cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { if (e.button === 0) te.mt = true; else te.md = true; return; } toq.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (guia === null) { guia = e.pointerId; tX = 0; } });
-addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { return; } if (e.pointerId === guia) tX = cl((e.clientX - toq.get(guia).x) / 62, -1, 1); });
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { return; } if (e.pointerId !== guia) return; const o = toq.get(guia), d = e.clientX - o.x; if (Math.abs(d) > DEDO) o.x = e.clientX - Math.sign(d) * DEDO; tX = cl(d / DEDO, -1, 1); });
 const suelt = (e) => { if (e.pointerType === 'mouse') { te.mt = te.md = false; return; } toq.delete(e.pointerId); if (e.pointerId === guia) { guia = null; tX = 0; } }; addEventListener('pointerup', suelt); addEventListener('pointercancel', suelt); addEventListener('contextmenu', (e) => e.preventDefault());
 for (const [id, f] of [['btb', (v) => bT = v], ['bdr', (v) => bD = v]]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); f(true); b.classList.add('on'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { f(false); b.classList.remove('on'); }); }
 let sil = false; function mudo() { sil = !sil; S.silencio(sil); $('bm').classList.toggle('no', sil); $('bm').setAttribute('aria-label', tr(sil ? 'Activar sonido' : 'Silenciar')); }
@@ -472,10 +473,10 @@ $('go').onclick = $('re').onclick = $('ri').onclick = () => { if (!cambiando) em
 let auto = Q.has('auto');
 function entrada(dt) {
   const a = jug; let x = (te.r ? 1 : 0) - (te.l ? 1 : 0), t = te.t || te.mt || bT || toq.size >= 2, d = te.d || te.md || bD, f = te.b, x3 = te.x || toq.size >= 3;
-  if (!x && guia !== null) x = Math.sign(tX) * Math.abs(tX) ** 1.25;
+  if (!x && guia !== null) x = Math.sign(tX) * Math.abs(tX) ** 1.55;
   const gp = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (gp) { const s = gp.axes[0] || 0, b = (i) => gp.buttons[i] && gp.buttons[i].pressed; if (Math.abs(s) > .12) x = s; t = t || b(0) || b(7); d = d || b(1) || b(5); f = f || b(6); x3 = x3 || b(4); }
   if (est === 'final' || auto) { piloto(a, dt); a.tur = 1; if (auto) { const g = a.cargaT > .5 && curvaMax(a.idx, 26) < .035; a.tur = g || (a.tb && a.cargaT > .05 && curvaMax(a.idx, 18) < .04) ? 1.42 : 1; a.tb = a.tur > 1; } }
-  else { a.st = damp(a.st, x, 9, dt); a.br = f ? 1 : 0; a.dk = d || (Math.abs(a.st) > .92 && a.v > 15 && Math.abs(x) > .95 && tactil && (a.stT = (a.stT || 0) + dt) > .28); if (Math.abs(x) < .8) a.stT = 0; a.thr = 1; const q = a.cargaT > (a.tb ? 0 : .06); a.tb = t && q && !a.muerto; if (a.tb && !a.tb0) { S.fx.turbo(); GL.dispara(.45, 2.2); ono('turbo', jug.x, jug.y + 1.3, jug.z, .85, 3.5); sac = Math.max(sac, .18); } a.tur = a.tb ? (x3 ? 1.62 : 1.42) : 1; }
+  else { a.st = damp(a.st, x, 9, dt); a.br = f ? 1 : 0; a.dk = d || (Math.abs(a.st) > .92 && a.v > 15 && Math.abs(x) > .95 && tactil && (a.stT = (a.stT || 0) + dt) > .4); if (Math.abs(x) < .8) a.stT = 0; a.thr = 1; const q = a.cargaT > (a.tb ? 0 : .06); a.tb = t && q && !a.muerto; if (a.tb && !a.tb0) { S.fx.turbo(); GL.dispara(.45, 2.2); ono('turbo', jug.x, jug.y + 1.3, jug.z, .85, 3.5); sac = Math.max(sac, .18); } a.tur = a.tb ? (x3 ? 1.62 : 1.42) : 1; }
   a.tb0 = a.tb; if (a.tur > 1) a.cargaT = Math.max(0, a.cargaT - dt * (a.tur > 1.5 ? .46 : .27) * a.d.mj.gas); else a.cargaT = Math.min(1, a.cargaT + dt * .02);
 }
 
