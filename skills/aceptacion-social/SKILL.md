@@ -281,7 +281,7 @@ Cierra con las 3 afirmaciones más débiles, qué haría falta para sostenerlas,
 
 ## Ejemplo aplicado · Paper Trail (modo Express, hipótesis)
 
-Juego de papercraft con un jeep, pensado como activación de marca en un punto de exhibición.
+Juego de papercraft con un 4x4, pensado como activación de marca en un punto de exhibición.
 
 - **Jugador:** acepta detenerse y jugar en público. Modo actual: ninguno. Objetivo: identificación ("juego porque otros juegan y quiero aparecer en el ranking"). Costo social: exponerse y perder frente a desconocidos.
 - **Marca o agencia BTL:** acepta pagar por un juego en vez de sus tácticas de siempre. Modo: sumisión utilitaria ("lo compro si me da leads"), y se queda ahí. Costo social: arriesgar presupuesto frente a su jefe.
