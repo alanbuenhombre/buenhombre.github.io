@@ -43,12 +43,14 @@ function hook(m, { pre = '', color = '', ind, sol, vert = '', vpre = '', rough =
 export const dinamico = (m, o = {}) => hook(m, o);
 
 // Material de lo fijo: la luz horneada va como emisión y encima solo se suma el reflejo.
-export function horneado(tex, M, rough, spec) {
+// `nor` (opcional) es un mapa de relieve: las arrugas y costuras del inflable solo afectan el reflejo, la luz ya las trae.
+export function horneado(tex, M, rough, spec, nor) {
   const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: rough, metalness: 0, emissive: 0xffffff, emissiveMap: tex, envMapIntensity: spec });
+  if (nor) { m.normalMap = nor; m.normalScale.setScalar(.45); }
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `vec3 em=texture2D(emissiveMap,vEmissiveMapUv).rgb;totalEmissiveRadiance=em*em*${M.toFixed(4)};`);
   };
-  m.customProgramCacheKey = () => 'h' + M + rough;
+  m.customProgramCacheKey = () => 'h' + M + rough + (nor ? 'n' : '');
   return m;
 }
 const PISO = { sol: 'dec(texture2D(tSol,luv(vWP.xz)).rgb,uMSol)/uSolC', ind: 'iblIrradiance=indAt(vWP.xz)*PI;' };

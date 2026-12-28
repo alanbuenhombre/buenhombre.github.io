@@ -70,10 +70,10 @@ function montar({ w, cu, env, T }) {
   for (const o of pone) {
     let n = o.name; for (let p = o; p; p = p.parent) if (NV.horneadas[p.name] || p.name === 'vitral' || p.name === 'bombillos') { n = p.name; break; }
     const nm = o.material.name;
-    if (NV.horneadas[n]) { const t = T[n], [r, s] = NV.horneadas[n]; t.flipY = false; t.needsUpdate = true; t.anisotropy = 4; o.material = horneado(t, w[n], r, s); if (NV.sinSombra.includes(n)) o.castShadow = false; }
+    if (NV.horneadas[n]) { const [r, s, rel] = NV.horneadas[n], q = rel && T[rel]; for (const t of [T[n], q]) if (t) { t.flipY = false; t.needsUpdate = true; t.anisotropy = 4; } o.material = horneado(T[n], w[n], r, s, q); if (NV.sinSombra.includes(n)) o.castShadow = false; }
     else if (n === 'vitral') { const c = o.material.color.clone(); o.material = new THREE.MeshPhysicalMaterial({ color: c, transparent: true, opacity: .42, roughness: .08, clearcoat: 1, emissive: c, emissiveIntensity: .05, side: THREE.DoubleSide, depthWrite: false }); o.renderOrder = 2; }
     else { const c = o.material.color.clone(); const v = nm.startsWith('luz'), f = nm.startsWith('bom') ? 8 : v ? (nm.includes('7dffc4') ? .5 : .95) : 4.2; if (!v) c.lerp(new THREE.Color(1, 1, 1), .10); o.material = new THREE.MeshBasicMaterial({ color: c.multiplyScalar(f), side: THREE.DoubleSide }); }
-    Z.attach(o); if (o.geometry.index && o.geometry.index.count > 30000 && n !== 'envolvente') parcelas(o);
+    Z.attach(o); if (o.geometry.index && o.geometry.index.count > 30000 && n !== 'envolvente' && n !== 'dino') parcelas(o);
   }
   NV.decorar({ THREE, Z, A, K, T, CAL, an, uni, mix, madera, tapete }); if (w.riel) tren(w.riel); mundoFisico(); for (const a of AU) FW.addBody(a.b); colocar();
 }
