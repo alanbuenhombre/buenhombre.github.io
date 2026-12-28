@@ -3,8 +3,8 @@
 export default {
   datos: 'mundo.json', malla: 'cuarto_c.glb', panorama: 'env.hdr',
   // [archivo, es color]
-  tex: { tap: ['tapete.webp', true], mad: ['madera.webp', true], madn: ['madera_n.jpg', false], ind: ['luz_ind.jpg', false], sol: ['luz_sol.jpg', false], rampa: ['rampa.jpg', false], juguetones: ['juguetones.webp', false], ciudad: ['ciudad.webp', false], muebles: ['muebles.jpg', false], envolvente: ['envolvente.jpg', false], p1: ['p1.png', true], p2: ['p2.png', true], portal: ['portal.png', true] },
-  horneadas: { envolvente: [.95, 0], muebles: [.6, .35], juguetones: [.38, .8], ciudad: [.34, .8], rampa: [.3, .9] }, // aspereza y brillo
+  tex: { tap: ['tapete.webp', true], mad: ['madera.webp', true], madn: ['madera_n.jpg', false], ind: ['luz_ind.jpg', false], sol: ['luz_sol.jpg', false], rampa: ['rampa.jpg', false], juguetones: ['juguetones.webp', false], ciudad: ['ciudad.webp', false], dino: ['dino.jpg', false], dino_n: ['dino_n.jpg', false], muebles: ['muebles.jpg', false], envolvente: ['envolvente.jpg', false], p1: ['p1.png', true], p2: ['p2.png', true], portal: ['portal.png', true] },
+  horneadas: { envolvente: [.95, 0], muebles: [.6, .35], juguetones: [.38, .8], ciudad: [.34, .8], rampa: [.3, .9], dino: [.26, 1, 'dino_n'] }, // aspereza, brillo y, si tiene, textura de relieve
   sinSombra: ['rampa', 'juguetones'],
   limites: [-64, 64, -54, 53], camara: [-64, 64, -54, 53.4], meta: 16,
   techo: (x, z) => (x < -36 && x > -64 && z < -2 && z > -48 ? 5.5 : 99), // bajo la cama la cámara se agacha
