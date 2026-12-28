@@ -8,6 +8,7 @@ import LT from './letreros.js';
 import { Letrero, Numero } from './letras.js';
 import * as S from './sonido.js';
 import { cifras, barras, huella, navegador } from './tablero.js';
+import { EN, tr, trTodo, cambiar } from './idioma.js';
 import { NIVELES, record, anota, abierto, ganar, jugable } from './niveles.js';
 import { bomba, punta } from './bombas.js';
 import { Glitch } from './glitch.js';
@@ -91,7 +92,7 @@ async function irNivel(n, corre) {
   if (cambiando) return; if (n === nv) { if (corre) empezar(); return; } cambiando = true; const d = NIVELES[n - 1], r = $('niv'), de = nv, dNV = NV;
   clearTimeout(fT1); clearTimeout(fT2); S.callar(); S.musica(false); S.motor(0, 0, 0, false); $('nm').textContent = d.nombre; NID(n); BAN(0); r.hidden = false; r.classList.remove('v'); void r.offsetWidth; r.classList.add('v'); const voz = corre ? frase('nivel') : 0, ya = new Promise((k) => setTimeout(k, Math.max(corre ? 1.6 : .7, voz + .3) * 1000)); // la frase se dice completa
   try { const [datos] = await Promise.all([bajar(n), ya]); est = 'carga'; soltar(); montar(datos); parrilla(); fc.yaw = jug.yaw; est = 'titulo'; $('fin').hidden = true; selector(n); if (corre) empezar(); else { inicio(); $('tit').hidden = false; } }
-  catch (e) { console.error(e); if (NV !== dNV && est !== 'carga') { NV = dNV; nv = de; } aviso('No cargó ' + d.nombre + '. Intenta otra vez', 'p'); selector(nv); }
+  catch (e) { console.error(e); if (NV !== dNV && est !== 'carga') { NV = dNV; nv = de; } aviso(EN ? `${d.nombre} didn’t load. Try again` : 'No cargó ' + d.nombre + '. Intenta otra vez', 'p'); selector(nv); }
   L.u.uFade.value = 1; r.classList.remove('v'); setTimeout(() => { r.hidden = true; }, 350); cambiando = false;
 }
 
@@ -211,6 +212,7 @@ const DEF = [
   { k: 'cupe', n: 'Cupé', m: 'cupe', w: 'rueda_cupe', ax: [-.70, .72], tr: .47, r: .25, neon: [1.5, .08, .42], hz: 1.0, at: 1.45, ay: .64, ey: .45, la: .72, co: 0, cj: [.62, 1.32], dc: -.45, fr: 'El más rápido. Patina con solo mirarlo.', ba: [9, 5, 10, 5], mj: { vel: 1.05, ace: .84, gir: 2.75, gd: 3.6, ag: 9.5, ad: 1.9, tur: .97, gas: 1.12, sal: .52, res: 14.5 } },
   { k: 'cuatro', n: 'Todoterreno', m: 'cuatro', w: 'rueda_cuatro', ax: [-.70, .70], tr: .52, r: .36, neon: [.05, 1.0, .9], hz: .975, at: 1.45, ay: .64, ey: .45, la: .72, co: 0, cj: [.62, 1.32], dc: -.3, fr: 'Sale disparado y no le importa el tapete.', ba: [6, 10, 4, 6], mj: { vel: .95, ace: 1.38, gir: 2.95, gd: 3.05, ag: 15, ad: 3.4, tur: 1, gas: 1, sal: .88, res: 18.5 } },
   { k: 'volqueta', n: 'Volqueta', m: 'volqueta', w: 'rueda_volqueta', ax: [-.58, .62], tr: .44, r: .31, neon: [1.4, .55, .06], hz: .955, at: 1.45, ay: .64, ey: .45, la: .72, co: 0, cj: [.62, 1.32], dc: -.35, fr: 'Lenta para arrancar. Con turbo, cuidado.', ba: [6, 4, 6, 10], mj: { vel: .985, ace: .78, gir: 2.65, gd: 3.3, ag: 12, ad: 2.6, tur: 1.09, gas: .74, sal: .66, res: 20 } }];
+for (const d of DEF) { d.n = tr(d.n); d.fr = tr(d.fr); }
 const AU = []; let jug;
 function autos() {
   DEF.forEach((d, i) => {
@@ -253,13 +255,13 @@ function golpeSuelto(a, e) {
 }
 let xiA = -1; function xilo() { const q = K.W.xilo, a = jug; if (!q || a.muerto > 0 || a.aire > .05 || Math.abs(a.z - q.z) > 3.4) { xiA = -1; return; } const i = Math.round((a.x + Math.sin(a.yaw) * 1.1 - q.x0) / q.d); if (i !== xiA && i >= 0 && i < q.n) { S.fx.nota(i); if (est === 'carrera') { puntos += 10; for (let k = 0; k < 5; k++) part(q.x0 + i * q.d, .25, a.z + rnd(-1.6, 1.6), rnd(-1, 1), rnd(2, 5), rnd(-1, 1), rnd(.06, .13), rnd(.3, .6), ...XC[i], .9, 9); } } xiA = i; }
 const XC = [[3, .4, .2], [3, 1, .2], [3, 2.2, .3], [1.2, 2.6, .3], [.3, 2.4, 1], [.3, 1.8, 3], [.4, .7, 3], [1.8, .5, 3]];
-function pasoBolera(dt) { xilo(); if (bolera.t <= 0) return; bolera.t -= dt; if (bolera.t > 0) return; let n = 0; for (const o of SU) if (o.k === 'bolo' && Math.hypot(o.b.position.x - o.casa[0], o.b.position.z - o.casa[2]) > 1) n++; if (n > 7) { sumar(1000, '¡Chuza!', 'p'); jug.cargaT = Math.min(1, jug.cargaT + .4); ono('chuza'); S.fx.final(); } else if (n) sumar(n * 60, n + (n > 1 ? ' pines' : ' pin'), 'k'); }
+function pasoBolera(dt) { xilo(); if (bolera.t <= 0) return; bolera.t -= dt; if (bolera.t > 0) return; let n = 0; for (const o of SU) if (o.k === 'bolo' && Math.hypot(o.b.position.x - o.casa[0], o.b.position.z - o.casa[2]) > 1) n++; if (n > 7) { sumar(1000, '¡Chuza!', 'p'); jug.cargaT = Math.min(1, jug.cargaT + .4); ono('chuza'); S.fx.final(); } else if (n) sumar(n * 60, n + (n > 1 ? (EN ? ' pins' : ' pines') : ' pin'), 'k'); }
 
 /* ---------- Onomatopeyas: voz y letrero manga ---------- */
 const ON = [], TONO = { gusha: 1, baki: 1, gatsun: 0, doga: 0, gotsun: 0, zugan: 2, explota: 2, bola: 2, muro: 1, toque: 0, saca: 1, pines: 0, chuza: 2, bloques: 0, turbo: 3, lanza: 3, derrape: 0, salto: 3, caida: 1, ruedan: 2, ultima: 2, meta: 3, gana: 2 }, GRAN = { explota: 1.3, bola: 1.35, chuza: 1.2, ultima: 1.1, meta: 1.25, gana: 1.2, toque: .55, bloques: .75, derrape: .72, caida: .72, turbo: .85 }, onT = {}; let onLado = 1, onU = -9; const SIEMPRE = new Set(['listos', 'ya', 'ultima', 'meta', 'gana']);
 // Se oye en japonés y se lee en español, como subtítulo de cine. Las frases mandan sobre las onomatopeyas.
-const FR = { listo: '¿Estás… preparado?', cinco: 'Solo te quedan… cinco minutos.', mama: 'De mamá… no se escapa nadie.', perdiste: 'Perdiste.', otra: '¿Otra vez…? ¿O a dormir?', dormir: 'A dormir. Ahora mismo.', noches: 'Buenas noches…', despierto: 'Todavía no puedo… dormirme.', sube: 'Subiste de nivel. …Magnífico.', nivel: 'Al siguiente nivel… Vamos.' };
-const SUB = { gusha: '¡Crunch!', baki: '¡Trac!', gatsun: '¡Tras!', doga: '¡Tun!', gotsun: '¡Cocotazo!', zugan: '¡Tremendo golpe!', explota: ['¡Cataplum!', '¡Adiós, llantas!'], bola: ['¡Buuum!', '¡Boom!'], muro: ['¡Crac!', '¡Cataplás!', '¡Chas!'], toque: ['¡Pum!', '¡Tan!', '¡Toc!'], saca: ['¡Toma!', '¡Tenga!', '¡Zas!'], pines: '¡Pácata!', chuza: '¡Chuza!', bloques: 'Catacrac, catacrac…', turbo: '¡Fiuuum!', lanza: '¡Ruuum!', derrape: '¡Ñiiic!', salto: '¡Boing!', caida: ['¡Plof!', '¡Cataplof!'], ruedan: '¡Ruedan bombas!', listos: 'En sus marcas…', ya: '¡Ya!', ultima: '¡Solo cinco minutos más!', meta: '¡Meta!', gana: '¡Lo logramos!' };
+const FR = { listo: '¿Estás… preparado?', cinco: 'Solo te quedan… cinco minutos.', mama: 'De mamá… no se escapa nadie.', perdiste: 'Perdiste.', otra: '¿Otra vez…? ¿O a dormir?', dormir: 'A dormir. Ahora mismo.', noches: 'Buenas noches…', despierto: 'Todavía no puedo… dormirme.', sube: 'Subiste de nivel. …Magnífico.', nivel: 'Al siguiente nivel… Vamos.' }; trTodo(FR);
+const SUB = { gusha: '¡Crunch!', baki: '¡Trac!', gatsun: '¡Tras!', doga: '¡Tun!', gotsun: '¡Cocotazo!', zugan: '¡Tremendo golpe!', explota: ['¡Cataplum!', '¡Adiós, llantas!'], bola: ['¡Buuum!', '¡Boom!'], muro: ['¡Crac!', '¡Cataplás!', '¡Chas!'], toque: ['¡Pum!', '¡Tan!', '¡Toc!'], saca: ['¡Toma!', '¡Tenga!', '¡Zas!'], pines: '¡Pácata!', chuza: '¡Chuza!', bloques: 'Catacrac, catacrac…', turbo: '¡Fiuuum!', lanza: '¡Ruuum!', derrape: '¡Ñiiic!', salto: '¡Boing!', caida: ['¡Plof!', '¡Cataplof!'], ruedan: '¡Ruedan bombas!', listos: 'En sus marcas…', ya: '¡Ya!', ultima: '¡Solo cinco minutos más!', meta: '¡Meta!', gana: '¡Lo logramos!' }; trTodo(SUB);
 let frT = 0, frHasta = 0; const vS = {}, varia = (k) => { const l = SUB[k]; return Array.isArray(l) ? l[(vS[k] = (vS[k] ?? -1) + 1) % l.length] : l; }; function subtitulo(t, d, manda = false) { const n = performance.now(), e = $('sub'); if (!manda && n < frHasta) return; if (manda) frHasta = n + d * 1000; e.className = manda ? 'v' : 'v m'; e.textContent = t; clearTimeout(frT); frT = setTimeout(() => { e.className = manda ? '' : 'm'; }, d * 1000); }
 function frase(k) { const d = S.frase(k); subtitulo(FR[k], Math.max(1.6, d + .35), true); return d; }
 // Choques: no siempre suena la misma palabra. Se sacan de una bolsa según la fuerza, sin repetir hasta agotarla; las que no tienen voz grabada no entran.
@@ -354,14 +356,14 @@ let primera = true, frN = 0, intT = 0, frSig = 0, fT1 = 0, fT2 = 0;
 let est = 'carga', T = 0, tc = 0, puntos = 0, sac = 0, hit = 0, esT = 1, esMeta = 1, esFin = 0, choquitos = 0, tRomp = 0, derP = 0, derT = 0, derGr = 0, cine = null, mejorV = 0, tV = 0, ord = [], finT = 0, pausa = false, evt = 0;
 const vibra = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* sin vibración */ } };
 const lento = (k, seg) => { if (calmo) return; esMeta = k; esFin = seg; };
-function aviso(t, c = '') { const d = document.createElement('div'); d.textContent = t; if (c) d.className = c; const p = $('avisos'); while (p.children.length > 1) p.firstChild.remove(); p.append(d); setTimeout(() => d.remove(), 1150); }
-function sumar(n, t, c) { const k = nivel(jug); n = Math.round(n * k); puntos += n; aviso(`${t} +${n}`, c); S.fx.punto(k * 2); }
+function aviso(t, c = '') { const d = document.createElement('div'); d.textContent = tr(t); if (c) d.className = c; const p = $('avisos'); while (p.children.length > 1) p.firstChild.remove(); p.append(d); setTimeout(() => d.remove(), 1150); }
+function sumar(n, t, c) { const k = nivel(jug); n = Math.round(n * k); puntos += n; aviso(`${tr(t)} +${n}`, c); S.fx.punto(k * 2); }
 const nivel = (a) => (a.tur > 1.45 ? 3 : a.tur > 1 ? 2 : 1);
 function romperDerrape() { if (derP > 0) { derP = 0; derT = 0; $('combo').hidden = true; } }
 function lanzar() { S.fx.lanza(); ono('lanza', jug.x, jug.y + 1.5, jug.z, 1, 2); sac = Math.max(sac, .35); }
 function derrape(dt) {
   const a = jug, on = a.drift && a.v > 8 && !a.aire && !a.muerto && a.giro <= 0;
-  if (on) { if (derT < .45 && derT + dt >= .45) ono('derrape', a.x, a.y + 1, a.z, .7, 4); derT += dt; derGr = .35; derP += dt * (40 + Math.abs(a.vl) * 26) * nivel(a) * (1 + Math.min(derT, 3) * .4); a.cargaT = Math.min(1, a.cargaT + dt * .24); } else if (derP > 0) { derGr -= dt; if (derGr <= 0) { const p = Math.round(derP / 10) * 10; if (p >= 80) { puntos += p; aviso((p > 900 ? 'Derrape de locura' : p > 400 ? 'Tremendo derrape' : 'Buen derrape') + ' +' + p, p > 400 ? 'p' : ''); S.fx.punto(p > 400 ? 5 : 0); } derP = 0; derT = 0; $('combo').hidden = true; } }
+  if (on) { if (derT < .45 && derT + dt >= .45) ono('derrape', a.x, a.y + 1, a.z, .7, 4); derT += dt; derGr = .35; derP += dt * (40 + Math.abs(a.vl) * 26) * nivel(a) * (1 + Math.min(derT, 3) * .4); a.cargaT = Math.min(1, a.cargaT + dt * .24); } else if (derP > 0) { derGr -= dt; if (derGr <= 0) { const p = Math.round(derP / 10) * 10; if (p >= 80) { puntos += p; aviso(tr(p > 900 ? 'Derrape de locura' : p > 400 ? 'Tremendo derrape' : 'Buen derrape') + ' +' + p, p > 400 ? 'p' : ''); S.fx.punto(p > 400 ? 5 : 0); } derP = 0; derT = 0; $('combo').hidden = true; } }
   if (derP > 60) { $('combo').hidden = false; TB.cn(Math.round(derP / 10) * 10); }
 }
 function empezar() {
@@ -374,7 +376,7 @@ let cuentaN = -1, cuentaT = 9;
 const CU = { cv: null, n: {}, h: 0 }; // la cuenta: el número del tablero que se prende, un brillo que lo cruza y corte seco a la carrera
 function pintaCuenta(real) {
   const n = cuentaN, caja = $('cuenta'); if (n < 0 || cuentaT > 1.2) return; const H = Math.min(innerHeight * .38, innerWidth * .42), t = cuentaT; cuentaT += real; if (t > (n ? .86 : .8)) { cuentaT = 9; caja.textContent = ''; CU.cv = null; return; }
-  if (CU.h !== H) { CU.h = H; CU.n = {}; } const a = CU.n[n] ||= new Numero(n ? String(n) : 'YA', H, !n); if (CU.cv !== a.cv) { caja.textContent = ''; caja.append(CU.cv = a.cv); }
+  if (CU.h !== H) { CU.h = H; CU.n = {}; } const a = CU.n[n] ||= new Numero(n ? String(n) : EN ? 'GO' : 'YA', H, !n); if (CU.cv !== a.cv) { caja.textContent = ''; caja.append(CU.cv = a.cv); }
   a.pinta(calmo ? 1 : cl(t / .16, 0, 1), calmo ? -1 : (t - .24) / .34); const e = calmo ? 1 : 1 + 1.1 * Math.max(0, 1 - t / .17) ** 3, f = cl((.85 - t) / .15, 0, 1); a.cv.style.transform = `scale(${(e * (calmo ? 1 : .86 + .14 * f)).toFixed(3)})`; a.cv.style.opacity = Math.min(1, t / .06, f).toFixed(2);
 }
 function reglas(dt) {
@@ -384,7 +386,7 @@ function reglas(dt) {
       if (frN && intT > .5 && (te.t || te.mt || toq.size)) { S.callar(); subtitulo('', 0, true); S.preludio(2.55); tc = 0; } else return; }
     const n = 3 - Math.floor(tc / .85); if (n !== cuentaN) { cuentaN = n; cuentaT = 0; S.fx.cuenta(n === 0); if (n < 2) ono(n ? 'listos' : 'ya'); if (n === 0) { est = 'carrera'; primera = false; S.musica(true); S.fx.arranca(); } } return; }
   if (est !== 'carrera') return; T += dt; tV += dt;
-  for (const c of AU) { const l = Math.floor((c.prog - NV.meta) / K.N) + 1; if (l > c.lap) { c.lap = l; if (c === a && l > 1 && l <= VUELTAS) { mejorV = mejorV ? Math.min(mejorV, tV) : tV; aviso(l === VUELTAS ? 'Última vuelta' : 'Vuelta ' + l, 'k'); if (l === VUELTAS) ono('ultima'); tV = 0; } else if (c === a && l === 1) tV = 0; if (l > VUELTAS && !c.fin) { c.fin = T; ord.push(c); if (c === a) { mejorV = Math.min(mejorV || 1e9, tV); terminar(); } } } }
+  for (const c of AU) { const l = Math.floor((c.prog - NV.meta) / K.N) + 1; if (l > c.lap) { c.lap = l; if (c === a && l > 1 && l <= VUELTAS) { mejorV = mejorV ? Math.min(mejorV, tV) : tV; aviso(l === VUELTAS ? 'Última vuelta' : tr('Vuelta') + ' ' + l, 'k'); if (l === VUELTAS) ono('ultima'); tV = 0; } else if (c === a && l === 1) tV = 0; if (l > VUELTAS && !c.fin) { c.fin = T; ord.push(c); if (c === a) { mejorV = Math.min(mejorV || 1e9, tV); terminar(); } } } }
   derrape(dt); tRomp -= dt; if (choquitos && tRomp <= 0) { const n = choquitos; choquitos = 0; if (n > 2) { sumar(n * 25, n > 7 ? '¡Demolición!' : 'Bloques al aire', n > 7 ? 'p' : ''); a.cargaT = Math.min(1, a.cargaT + n * .02); ono('bloques', a.x, a.y + 1.6, a.z, .8, 2); } } pasoBolera(dt);
   // salto
   if (a.aire > .05 && a.y > 7 && !a.saltoG) { a.saltoG = 1; S.vuelo(a.lap); S.fx.lento(); ono('salto', a.x, a.y + 1.5, a.z); if (!calmo) { cine = { t: 0, k: Math.max(0, a.lap - 1) % 3 }; lento(.30, 1.15); } }
@@ -395,16 +397,16 @@ function reglas(dt) {
 }
 function terminar() {
   est = 'final'; finT = 0; S.fx.final(); lento(.35, .9); const p = ord.indexOf(jug) + 1; ono('meta'); if (p > 1) S.apaga(); if (p === 1) setTimeout(() => est === 'final' && ono('gana'), 1300); for (let i = 0; i < 90; i++) part(jug.x + rnd(-4, 4), rnd(3, 8), jug.z + rnd(-4, 4), rnd(-5, 5), rnd(1, 8), rnd(-5, 5), rnd(.10, .2), rnd(1.4, 3), ...[[.1, .25, 1.6], [1.6, .2, .6], [1.2, 1.1, 1]][i % 3], .5, 7, 0, .8);
-  puntos += [2000, 1000, 500, 0][p - 1]; setTimeout(() => { if (est !== 'final') return; $('hud').hidden = $('btb').hidden = $('bdr').hidden = true; const rec = anota(nv, jug.fin), gana = p === 1, sube = gana && ganar(nv), sig = NIVELES[nv], pasa = gana && jugable(nv + 1); $('sg').hidden = !pasa; $('re').classList.toggle('g', pasa); selector(nv); $('fp').textContent = gana ? 'Llegaste de primero' : 'Llegaste ' + ['', 'de segundo', 'de tercero', 'de último'][p - 1]; $('ft').textContent = gana ? '¡Ganaste!' : 'Perdiste'; $('fin').classList.toggle('g', gana); $('fq').textContent = sube ? `Abriste ${sig.nombre.toLowerCase()}${sig.abre ? '' : ', que viene en camino'}.` : gana ? FR.despierto : FR.otra;
+  puntos += [2000, 1000, 500, 0][p - 1]; setTimeout(() => { if (est !== 'final') return; $('hud').hidden = $('btb').hidden = $('bdr').hidden = true; const rec = anota(nv, jug.fin), gana = p === 1, sube = gana && ganar(nv), sig = NIVELES[nv], pasa = gana && jugable(nv + 1); $('sg').hidden = !pasa; $('re').classList.toggle('g', pasa); selector(nv); $('fp').textContent = tr('Llegaste ' + ['de primero', 'de segundo', 'de tercero', 'de último'][p - 1]); $('ft').textContent = tr(gana ? '¡Ganaste!' : 'Perdiste'); $('fin').classList.toggle('g', gana); $('fq').textContent = sube ? EN ? `You unlocked ${sig.nombre.toLowerCase()}${sig.abre ? '' : ', which is on the way'}.` : `Abriste ${sig.nombre.toLowerCase()}${sig.abre ? '' : ', que viene en camino'}.` : gana ? FR.despierto : FR.otra;
     if (gana) fT1 = setTimeout(() => frase(sube ? 'sube' : 'despierto'), 400); else { const d = frase('perdiste'); fT1 = setTimeout(() => frase('otra'), d * 1000 + 450); fT2 = setTimeout(() => { $('fq').textContent = FR.dormir; frase('dormir'); }, 15000); }
     const f = $('fd'); f.textContent = '';
-    const fila = (a, b, c) => { const d = document.createElement('div'), x = document.createElement('span'), y = document.createElement('div'), pu = a === 'Puntos', v = b.replace(/\D/g, ''); x.textContent = a; y.className = 'n' + (c === 'yo l' ? ' l' : ''); y.setAttribute('role', 'img'); y.setAttribute('aria-label', b); (pu ? cifras(y, 6, 24, 30, 6.4) : cifras(y, 4, 24, 30, 6.4, { 0: ':', 2: '.' }))(v); if (c) d.className = c; d.append(x, y); f.append(d); };
-    fila('Tiempo', tiempo(jug.fin), !rec || jug.fin < rec ? 'yo l' : 'yo'); fila('Mejor vuelta', tiempo(mejorV)); fila('Puntos', puntos.toLocaleString('es-CO')); fila('Tu récord', tiempo(rec ? Math.min(rec, jug.fin) : jug.fin)); $('fin').hidden = false; $(pasa ? 'sg' : 're').focus({ preventScroll: true }); }, 2600);
+    const fila = (a, b, c) => { const d = document.createElement('div'), x = document.createElement('span'), y = document.createElement('div'), pu = a === 'Puntos', v = b.replace(/\D/g, ''); x.textContent = tr(a); y.className = 'n' + (c === 'yo l' ? ' l' : ''); y.setAttribute('role', 'img'); y.setAttribute('aria-label', b); (pu ? cifras(y, 6, 24, 30, 6.4) : cifras(y, 4, 24, 30, 6.4, { 0: ':', 2: '.' }))(v); if (c) d.className = c; d.append(x, y); f.append(d); };
+    fila('Tiempo', tiempo(jug.fin), !rec || jug.fin < rec ? 'yo l' : 'yo'); fila('Mejor vuelta', tiempo(mejorV)); fila('Puntos', puntos.toLocaleString(EN ? 'en-US' : 'es-CO')); fila('Tu récord', tiempo(rec ? Math.min(rec, jug.fin) : jug.fin)); $('fin').hidden = false; $(pasa ? 'sg' : 're').focus({ preventScroll: true }); }, 2600);
 }
 const tiempo = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 // en la portada el tablero está encendido: prueba todas las luces y queda en neutro, con el récord en el reloj
-let noN = null, enc = 0; const rotulos = (i) => { $('ev').textContent = i ? 'Vueltas' : 'Vuelta'; $('ec').textContent = i ? 'Tu récord' : 'Tiempo'; $('ep').textContent = i ? 'Rivales' : 'Posición'; document.body.classList.toggle('ini', i); pon('crono', 'l', i); };
+let noN = null, enc = 0; const rotulos = (i) => { $('ev').textContent = tr(i ? 'Vueltas' : 'Vuelta'); $('ec').textContent = tr(i ? 'Tu récord' : 'Tiempo'); $('ep').textContent = tr(i ? 'Rivales' : 'Posición'); document.body.classList.toggle('ini', i); pon('crono', 'l', i); };
 function inicio() { enc = 0; rotulos(true); $('hud').hidden = false; $('dif').textContent = ''; $('hud').classList.remove('q'); }
 // el logo son seis capas a distinta profundidad: se arman al encender y se mecen apenas con el mouse, el celular o solas
 const LG = $('lg').firstElementChild, CP = [...LG.children], hondo = [0, 12, 20, 34, 50, 78, 79], quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let gx = 0, gy = 0, ix = 0, iy = 0, sen = null, anc = 0;
@@ -425,20 +427,20 @@ function tableroInicio(dt) {
 /* ---------- Niveles en el tablero ---------- */
 const NID = cifras($('nn'), 1, 96, 118, 26), SEL = NIVELES.map((d) => { const b = document.createElement('button'); b.type = 'button'; cifras(b, 1, 24, 30, 6.4)(d.n); b.onclick = () => elegir(d.n); $('nl').append(b); return b; });
 function selector(n) { // rojo: el elegido; crema: abiertos; apagado: por abrir
-  SEL.forEach((b, i) => { const d = NIVELES[i], ab = d.n <= abierto(), ju = jugable(d.n); b.className = d.n === n ? 'ac' : ju ? 'ab' : ''; if (d.n === nv) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); b.setAttribute('aria-label', `Nivel ${d.n}, ${d.nombre}${ju ? '' : ab ? ', en camino' : ', cerrado'}`); });
-  const d = NIVELES[n - 1]; $('ne').textContent = d.nombre; $('nx').textContent = jugable(n) ? '' : n <= abierto() ? 'En camino' : `Gana en ${NIVELES[n - 2].nombre.toLowerCase()} para abrir`; if (d.frase && jugable(n)) $('tp').textContent = d.frase;
+  SEL.forEach((b, i) => { const d = NIVELES[i], ab = d.n <= abierto(), ju = jugable(d.n); b.className = d.n === n ? 'ac' : ju ? 'ab' : ''; if (d.n === nv) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); b.setAttribute('aria-label', `${tr('Nivel')} ${d.n}, ${d.nombre}${ju ? '' : tr(ab ? ', en camino' : ', cerrado')}`); });
+  const d = NIVELES[n - 1]; $('ne').textContent = d.nombre; $('nx').textContent = jugable(n) ? '' : n <= abierto() ? tr('En camino') : EN ? `Win in ${NIVELES[n - 2].nombre.toLowerCase()} to unlock` : `Gana en ${NIVELES[n - 2].nombre.toLowerCase()} para abrir`; if (d.frase && jugable(n)) $('tp').textContent = d.frase;
 }
 let selT = 0; function elegir(n) { clearTimeout(selT); if (jugable(n)) { selector(n); if (n !== nv) irNivel(n, false); return; } selector(n); selT = setTimeout(() => selector(nv), 2400); } // uno cerrado se muestra un momento y vuelve
 
 /* ---------- Taller: escoger el carrito ---------- */
 // Todos los carritos están abiertos. Para que se ganen con los niveles basta con: const suyo = (i) => i < abierto();
 const suyo = () => true;
-const DAT = ['Velocidad', 'Aceleración', 'Derrape', 'Turbo'].map((t) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('i'); a.className = 'et'; a.textContent = t; d.append(a, b); $('dat').append(d); return { d, h: huella(b, 10), v: 0, m: 0, t }; }), PUN = DEF.map(() => $('pun').appendChild(document.createElement('i')));
+const DAT = ['Velocidad', 'Aceleración', 'Derrape', 'Turbo'].map(tr).map((t) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('i'); a.className = 'et'; a.textContent = t; d.append(a, b); $('dat').append(d); return { d, h: huella(b, 10), v: 0, m: 0, t }; }), PUN = DEF.map(() => $('pun').appendChild(document.createElement('i')));
 let TA = null, abriendo = false;
-function ficha() { const k = TA.k, d = DEF[k], ab = suyo(k); $('tn').textContent = d.n; $('tf').textContent = ab ? d.fr : `Gana en ${NIVELES[k - 1].nombre.toLowerCase()} para usarlo.`; DAT.forEach((q, i) => { q.m = d.ba[i]; q.d.setAttribute('aria-label', `${q.t}: ${d.ba[i]} de 10`); }); PUN.forEach((p, i) => { p.className = i === k ? 'ac' : ''; }); $('el').disabled = !ab; $('el').firstElementChild.textContent = ab ? 'Elegir' : 'Cerrado'; }
+function ficha() { const k = TA.k, d = DEF[k], ab = suyo(k); $('tn').textContent = d.n; $('tf').textContent = ab ? d.fr : EN ? `Win in ${NIVELES[k - 1].nombre.toLowerCase()} to use it.` : `Gana en ${NIVELES[k - 1].nombre.toLowerCase()} para usarlo.`; DAT.forEach((q, i) => { q.m = d.ba[i]; q.d.setAttribute('aria-label', `${q.t}: ${d.ba[i]} ${EN ? 'out of' : 'de'} 10`); }); PUN.forEach((p, i) => { p.className = i === k ? 'ac' : ''; }); $('el').disabled = !ab; $('el').firstElementChild.textContent = tr(ab ? 'Elegir' : 'Cerrado'); }
 async function abrirTaller() {
   if (abriendo || cambiando || est !== 'titulo') return; abriendo = true; const b = $('ta'), t = $('cq').textContent;
-  try { if (!TA) TA = new Taller(R, L, GL, AU, DEF, { malla: () => glb('taller.glb'), tx, sombra: CAL.sombra / 2, calmo, S }); if (!TA.listo) { $('cq').textContent = 'Abriendo…'; await TA.bajar(); } if (est !== 'titulo') return;
+  try { if (!TA) TA = new Taller(R, L, GL, AU, DEF, { malla: () => glb('taller.glb'), tx, sombra: CAL.sombra / 2, calmo, S }); if (!TA.listo) { $('cq').textContent = tr('Abriendo…'); await TA.bajar(); } if (est !== 'titulo') return;
     est = 'taller'; TA.entrar(DEF.indexOf(jug.d)); DAT.forEach((q) => { q.v = 0; }); $('tit').hidden = true; $('hud').classList.add('q'); $('tal').hidden = false; L.u.uFade.value = 1; ficha(); S.fx.interruptor(); $('el').focus({ preventScroll: true });
   } catch (e) { console.error(e); aviso('No abrió el taller. Intenta otra vez', 'p'); } finally { $('cq').textContent = t; abriendo = false; }
 }
@@ -452,28 +454,29 @@ $('ta').onclick = abrirTaller; $('el').onclick = () => cerrarTaller(true); $('vo
 function pasoTaller(real) { TA.paso(real); GL.paso(real); for (const q of DAT) if (Math.abs(q.v - q.m) > .01) { q.v = calmo ? q.m : damp(q.v, q.m, 9, real); q.h(q.v / 10); } }
 
 /* ---------- Controles: teclado, mouse, táctil y mando ---------- */
+const DEDO = 84; // píxeles que recorre el dedo hasta girar del todo; si se pasa, el centro lo sigue y al devolverse responde de una
 const te = {}, toq = new Map(); let guia = null, tX = 0, dir = 0, bT = false, bD = false, mX = 0, raton = false;
 const MAPA = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'b', KeyS: 'b', ArrowUp: 'u', KeyW: 'u', Space: 't', ShiftLeft: 'd', ShiftRight: 'd', KeyX: 'x', ControlLeft: 'x' };
 addEventListener('keydown', (e) => { if (est === 'taller') { if (e.code === 'ArrowLeft' || e.code === 'KeyA') otro(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') otro(1); else if (e.code === 'Escape') cerrarTaller(false); return; } const k = MAPA[e.code]; if (k && est !== 'titulo' && $('fin').hidden) { te[k] = true; if (e.target.tagName !== 'BUTTON' || k !== 't') e.preventDefault(); } if (e.repeat) return; if (e.code === 'KeyP' || e.code === 'Escape') pausar(); if (e.code === 'KeyM') mudo(); if (e.code === 'KeyR' && est === 'carrera' && !jug.muerto) { base(jug, jug.idx); jug.escudo = 1.5; } });
 addEventListener('keyup', (e) => { const k = MAPA[e.code]; if (k) te[k] = false; }); addEventListener('blur', () => { for (const k in te) te[k] = false; toq.clear(); guia = null; bT = bD = false; });
 const cv = $('c'); cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { if (e.button === 0) te.mt = true; else te.md = true; return; } toq.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (guia === null) { guia = e.pointerId; tX = 0; } });
-addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { return; } if (e.pointerId === guia) tX = cl((e.clientX - toq.get(guia).x) / 62, -1, 1); });
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { return; } if (e.pointerId !== guia) return; const o = toq.get(guia), d = e.clientX - o.x; if (Math.abs(d) > DEDO) o.x = e.clientX - Math.sign(d) * DEDO; tX = cl(d / DEDO, -1, 1); });
 const suelt = (e) => { if (e.pointerType === 'mouse') { te.mt = te.md = false; return; } toq.delete(e.pointerId); if (e.pointerId === guia) { guia = null; tX = 0; } }; addEventListener('pointerup', suelt); addEventListener('pointercancel', suelt); addEventListener('contextmenu', (e) => e.preventDefault());
 for (const [id, f] of [['btb', (v) => bT = v], ['bdr', (v) => bD = v]]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); f(true); b.classList.add('on'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { f(false); b.classList.remove('on'); }); }
-let sil = false; function mudo() { sil = !sil; S.silencio(sil); $('bm').classList.toggle('no', sil); $('bm').setAttribute('aria-label', sil ? 'Activar sonido' : 'Silenciar'); }
+let sil = false; function mudo() { sil = !sil; S.silencio(sil); $('bm').classList.toggle('no', sil); $('bm').setAttribute('aria-label', tr(sil ? 'Activar sonido' : 'Silenciar')); }
 // «Ir a dormir»: se apaga la luz del cuarto y queda la frase; cualquier toque vuelve a la portada
 let noT = 0; function dormir() { clearTimeout(fT1); clearTimeout(fT2); $('fin').hidden = true; document.body.classList.add('noche'); S.musica(false); S.callar(); S.fx.interruptor(); S.motor(0, 0, 0, false); $('noc').hidden = false; { const h = new Date(); (noN || (noN = cifras($('noh'), 4, 66, 84, 18, { 1: ':' })))(String(h.getHours()).padStart(2, '0') + String(h.getMinutes()).padStart(2, '0')); } noT = performance.now(); fT1 = setTimeout(() => frase('noches'), 900); }
 function despertar() { if (performance.now() - noT < 700) return; clearTimeout(fT1); S.fx.interruptor(); document.body.classList.remove('noche'); $('noc').hidden = true; parrilla(); est = 'titulo'; inicio(); $('tit').hidden = false; $('go').focus({ preventScroll: true }); }
 function pausar(v) { if (est !== 'carrera' && est !== 'cuenta') return; pausa = v ?? !pausa; $('pau').hidden = !pausa; $('hud').classList.toggle('q', pausa); if (tactil) $('btb').hidden = $('bdr').hidden = pausa; S.musica(!pausa && (est === 'carrera' || tc >= 0 || frN > 0), true); if (pausa) S.callar(); S.motor(0, 0, 0, false); if (pausa) $('se').focus({ preventScroll: true }); else cv.focus({ preventScroll: true }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(true); });
-$('go').onclick = $('re').onclick = $('ri').onclick = () => { if (!cambiando) empezar(); }; $('sg').onclick = () => irNivel(nv + 1, true); $('do').onclick = dormir; $('noc').onclick = despertar; $('se').onclick = () => pausar(false); $('bp').onclick = () => pausar(); $('bm').onclick = mudo;
+$('go').onclick = $('re').onclick = $('ri').onclick = () => { if (!cambiando) empezar(); }; $('sg').onclick = () => irNivel(nv + 1, true); $('do').onclick = dormir; $('noc').onclick = despertar; $('se').onclick = () => pausar(false); $('bp').onclick = () => pausar(); $('bm').onclick = mudo; { const b = $('bi'); b.textContent = EN ? 'ES' : 'EN'; b.lang = EN ? 'es' : 'en'; b.setAttribute('aria-label', EN ? 'Leer en español' : 'Read in English'); b.onclick = cambiar; }
 let auto = Q.has('auto');
 function entrada(dt) {
   const a = jug; let x = (te.r ? 1 : 0) - (te.l ? 1 : 0), t = te.t || te.mt || bT || toq.size >= 2, d = te.d || te.md || bD, f = te.b, x3 = te.x || toq.size >= 3;
-  if (!x && guia !== null) x = Math.sign(tX) * Math.abs(tX) ** 1.25;
+  if (!x && guia !== null) x = Math.sign(tX) * Math.abs(tX) ** 1.55;
   const gp = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (gp) { const s = gp.axes[0] || 0, b = (i) => gp.buttons[i] && gp.buttons[i].pressed; if (Math.abs(s) > .12) x = s; t = t || b(0) || b(7); d = d || b(1) || b(5); f = f || b(6); x3 = x3 || b(4); }
   if (est === 'final' || auto) { piloto(a, dt); a.tur = 1; if (auto) { const g = a.cargaT > .5 && curvaMax(a.idx, 26) < .035; a.tur = g || (a.tb && a.cargaT > .05 && curvaMax(a.idx, 18) < .04) ? 1.42 : 1; a.tb = a.tur > 1; } }
-  else { a.st = damp(a.st, x, 9, dt); a.br = f ? 1 : 0; a.dk = d || (Math.abs(a.st) > .92 && a.v > 15 && Math.abs(x) > .95 && tactil && (a.stT = (a.stT || 0) + dt) > .28); if (Math.abs(x) < .8) a.stT = 0; a.thr = 1; const q = a.cargaT > (a.tb ? 0 : .06); a.tb = t && q && !a.muerto; if (a.tb && !a.tb0) { S.fx.turbo(); GL.dispara(.45, 2.2); ono('turbo', jug.x, jug.y + 1.3, jug.z, .85, 3.5); sac = Math.max(sac, .18); } a.tur = a.tb ? (x3 ? 1.62 : 1.42) : 1; }
+  else { a.st = damp(a.st, x, 9, dt); a.br = f ? 1 : 0; a.dk = d || (Math.abs(a.st) > .92 && a.v > 15 && Math.abs(x) > .95 && tactil && (a.stT = (a.stT || 0) + dt) > .4); if (Math.abs(x) < .8) a.stT = 0; a.thr = 1; const q = a.cargaT > (a.tb ? 0 : .06); a.tb = t && q && !a.muerto; if (a.tb && !a.tb0) { S.fx.turbo(); GL.dispara(.45, 2.2); ono('turbo', jug.x, jug.y + 1.3, jug.z, .85, 3.5); sac = Math.max(sac, .18); } a.tur = a.tb ? (x3 ? 1.62 : 1.42) : 1; }
   a.tb0 = a.tb; if (a.tur > 1) a.cargaT = Math.max(0, a.cargaT - dt * (a.tur > 1.5 ? .46 : .27) * a.d.mj.gas); else a.cargaT = Math.min(1, a.cargaT + dt * .02);
 }
 
@@ -529,7 +532,7 @@ function hud(dt) {
   if (tactil) { const b = $('btb'); b.style.setProperty('--c', a.cargaT.toFixed(3)); b.classList.toggle('ll', lle); const g = guia !== null && toq.get(guia), v = $('vol'); v.hidden = !g || est !== 'carrera'; if (g) { v.style.transform = `translate(${g.x}px,${g.y}px)`; v.firstElementChild.style.transform = `translateX(${tX * 52}px) skewX(-12deg)`; } }
   const v = a.v * (.55 + .45 * esT), gi = est === 'carrera' ? cl((.9 + S.giro(v) * 5.6 + (a.tur > 1 ? 1.1 : 0) + (a.aire > .1 ? .8 : 0)) / 9, 0, 1) : tc > 0 ? .28 + .2 * Math.abs(Math.sin(tc * 5)) : .1; rv = damp(rv, gi, 14, dt); TB.rpm(rv); TB.tur(a.cargaT);
   if (tH > 0) return; tH = .08; const ult = a.lap >= VUELTAS && est === 'carrera'; TB.vel(Math.round(a.v * 9.4)); TB.mar(est !== 'carrera' ? 'N' : v < 7 ? 1 : v < 13 ? 2 : 3); TB.tup(Math.round(a.cargaT * 100)); pon('lt', 'e', a.tur > 1); pon('ld', 'e', a.drift); pon('la', 'e', a.aire > .1); pon('lu', 'e', ult); pon('tur', 'l', lle); pon('tup', 'l', lle); pon('vuelta', 'l', ult);
-  const o = [...AU].sort((x, y) => (y.fin ? 1e6 - y.fin : y.prog) - (x.fin ? 1e6 - x.fin : x.prog)), p = o.indexOf(a) + 1; if (p !== posA) { if (est === 'carrera' && T > 4 && p < posA && (a.cd.pos || 0) < T) { a.cd.pos = T + 5; aviso(p === 1 ? '¡Vas de primero!' : 'Pasaste a ' + p + '.º', 'k'); } posA = p; const e = $('pos'); e.classList.remove('pop'); void e.offsetWidth; if (T > 1) e.classList.add('pop'); } $('hud').querySelectorAll('.lp i').forEach((e, i) => { const l = cl(a.lap, 1, VUELTAS) - 1; e.className = i < l ? 'ya' : i === l ? 'ac' : ''; });
+  const o = [...AU].sort((x, y) => (y.fin ? 1e6 - y.fin : y.prog) - (x.fin ? 1e6 - x.fin : x.prog)), p = o.indexOf(a) + 1; if (p !== posA) { if (est === 'carrera' && T > 4 && p < posA && (a.cd.pos || 0) < T) { a.cd.pos = T + 5; aviso(p === 1 ? '¡Vas de primero!' : EN ? 'Up to ' + (p === 2 ? '2nd' : '3rd') : 'Pasaste a ' + p + '.º', 'k'); } posA = p; const e = $('pos'); e.classList.remove('pop'); void e.offsetWidth; if (T > 1) e.classList.add('pop'); } $('hud').querySelectorAll('.lp i').forEach((e, i) => { const l = cl(a.lap, 1, VUELTAS) - 1; e.className = i < l ? 'ya' : i === l ? 'ac' : ''; });
   TB.pos(p); pon('pos', 'l', p === 1); TB.vuelta(cl(a.lap, 1, VUELTAS)); TB.crono(tiempo(T).replace(/\D/g, '')); TB.pts(Math.round(puntos));
   const r = o[p === 1 ? 1 : p - 2], d = (r.prog - a.prog) / Math.max(8, a.v); $('dif').textContent = T > 3 && est === 'carrera' ? `${r.d.n} ${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} s` : '';
   (nav || (nav = navegador($('mapa'), K.PTS)))(AU, a);
@@ -558,10 +561,10 @@ function bucle(t) { requestAnimationFrame(bucle); if (document.hidden) { ult = t
   // si el equipo no alcanza, baja la resolución antes que la fluidez
   if (++cuadros > 40) { lentos = mix(lentos, crudo > 23 ? 1 : 0, .04); if (lentos > .55 && dpr > .62) { dpr = Math.max(.6, dpr * .84); lentos = 0; medida(); if (dpr < .85 && A.tap?.pelo) { A.tap.pelo.count = Math.min(A.tap.pelo.count, 3); } } } }
 (async () => {
-  $('ayuda').innerHTML = (tactil ? [['Arrastra', 'girar'], ['Dos dedos', 'turbo'], ['Botones', 'turbo y derrape']] : [['← →', 'girar'], ['Espacio', 'turbo'], ['Shift', 'derrape'], ['↓', 'freno'], ['M', 'sonido']]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('ayuda').innerHTML = (tactil ? [['Arrastra', 'girar'], ['Dos dedos', 'turbo'], ['Botones', 'turbo y derrape']] : [['← →', 'girar'], ['Espacio', 'turbo'], ['Shift', 'derrape'], ['↓', 'freno'], ['M', 'sonido']]).map(([a, b]) => `<div><dt>${tr(a)}</dt><dd>${tr(b)}</dd></div>`).join('');
   if (TEST && Q.has('doble')) NIVELES[1].abre = NIVELES[0].abre; // prueba: el nivel 2 usa el cuarto
-  try { await cargar(); } catch (e) { console.error(e); $('go').firstElementChild.textContent = 'No cargó. Recarga la página'; throw e; }
-  parrilla(); est = 'titulo'; medida(); fc.yaw = jug.yaw; selector(nv); $('go').disabled = false; $('go').firstElementChild.textContent = 'Correr'; inicio(); $('go').focus({ preventScroll: true });
+  try { await cargar(); } catch (e) { console.error(e); $('go').firstElementChild.textContent = tr('No cargó. Recarga la página'); throw e; }
+  parrilla(); est = 'titulo'; medida(); fc.yaw = jug.yaw; selector(nv); $('go').disabled = false; $('go').firstElementChild.textContent = tr('Correr'); inicio(); $('go').focus({ preventScroll: true });
   if (TEST) { Object.assign(window, { J: { crujido, crU: () => ultC, get nv() { return nv; }, get cambiando() { return cambiando; }, irNivel, selector, Z, get est() { return est; }, get T() { return T; }, get puntos() { return puntos; }, get ord() { return ord.map((o) => o.d.n); }, AU, SU, FW, S, frase, subtitulo, ono, ON, GL, explota, suelta, base, luces, entrada, K, L, R, E, cam, A, P, te, empezar, cuadro, dib: dibuja, DEF, ponCarro, parrilla, otro, get TA() { return TA; }, auto: (v) => { auto = v; }, S } }); document.title = 'listo'; }
   else { ult = performance.now(); requestAnimationFrame(bucle); }
 })();
