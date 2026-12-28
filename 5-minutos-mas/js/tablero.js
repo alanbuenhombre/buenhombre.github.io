@@ -5,7 +5,7 @@ const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.
 //    g
 //  e   c
 //    d
-export const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', Y: 'bcdfg', A: 'abcefg', N: 'abcef', ' ': '' };
+export const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', Y: 'bcdfg', A: 'abcefg', N: 'abcef', G: 'acdef', O: 'abcdef', ' ': '' };
 const LET = 'abcdefg';
 export function formas(W, H, t, g) { // siete piezas con las puntas en diagonal y las esquinas recogidas, como las letras del pin
   const c = t * .62, m = H / 2, h = c / 2, q = t / 2, P = (a) => 'M' + a.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z', fx = (a) => a.map(([x, y]) => [W - x, y]), fy = (a) => a.map(([x, y]) => [x, H - y]);
