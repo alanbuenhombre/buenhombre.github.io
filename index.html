@@ -447,6 +447,7 @@
   .up.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.up{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="inicio.css?v=1">
 </head>
 <body>
 
@@ -529,7 +530,7 @@
       </nav>
       <div class="svl">
 
-        <article class="svc up" id="c-chaincerts">
+        <article class="svc" id="c-chaincerts">
           <a class="svc-m g1" href="chaincerts.html" aria-label="Ver caso Chaincerts">
             <figure><img src="assets/chaincerts-hero.jpg" alt="Credencial de Chaincerts en un portátil" loading="lazy" style="object-position:50% 40%"><figcaption data-i18n="t52">Emisión · wallet · verificación</figcaption></figure>
           </a>
@@ -547,7 +548,7 @@
           <div class="svc-b" style="padding-top:0"><div class="svc-f" style="grid-column:1/-1;margin:0"><em data-i18n="t61">Plataforma Web3 en Stellar</em><a class="link" href="chaincerts.html" data-i18n="t62">Ver caso ↗</a></div></div>
         </article>
 
-        <article class="svc up" id="c-v5">
+        <article class="svc" id="c-v5">
           <a class="svc-m g1" href="portal-kommit.html" aria-label="Ver caso Kommit V5">
             <figure><img src="assets/portal-kommit-hero.jpg" alt="Kommit V5 Design System" loading="lazy"><figcaption data-i18n="t63">Tokens · componentes · gobernanza</figcaption></figure>
           </a>
@@ -565,7 +566,7 @@
           <div class="svc-b" style="padding-top:0"><div class="svc-f" style="grid-column:1/-1;margin:0"><em data-i18n="t72">Base de los productos internos y de cliente</em><a class="link" href="portal-kommit.html" data-i18n="t73">Ver caso ↗</a></div></div>
         </article>
 
-        <article class="svc up" id="c-portal">
+        <article class="svc" id="c-portal">
           <a class="svc-m g1" href="worklogs.html" aria-label="Ver caso Company Portal">
             <figure><img src="assets/portal-kommit-2026-hero.jpg" alt="Company Portal" loading="lazy"><figcaption data-i18n="t74">Horas · tareas · vacaciones · objetivos</figcaption></figure>
           </a>
@@ -583,7 +584,7 @@
           <div class="svc-b" style="padding-top:0"><div class="svc-f" style="grid-column:1/-1;margin:0"><em data-i18n="t82">Producto interno</em><a class="link" href="worklogs.html" data-i18n="t83">Ver caso ↗</a></div></div>
         </article>
 
-        <article class="svc up" id="c-okdose">
+        <article class="svc" id="c-okdose">
           <a class="svc-m g1" href="okdose.html" aria-label="Ver caso OKdose">
             <figure><img src="assets/okdose-hero.jpg" alt="OKdose" loading="lazy"><figcaption data-i18n="t84">Health tech</figcaption></figure>
           </a>
@@ -601,7 +602,7 @@
           <div class="svc-b" style="padding-top:0"><div class="svc-f" style="grid-column:1/-1;margin:0"><em data-i18n="t92">Dominio regulado</em><a class="link" href="okdose.html" data-i18n="t93">Ver caso ↗</a></div></div>
         </article>
 
-        <article class="svc up" id="c-kommit">
+        <article class="svc" id="c-kommit">
           <a class="svc-m g1" href="kommit-ownership.html" aria-label="Ver caso Kommit">
             <figure><img src="assets/showcase/banner-kommit.jpg" alt="Laptop con el sitio de Kommit en pantalla" loading="lazy" style="object-position:12% 50%"><figcaption data-i18n="t41">Marca · sistema · producto</figcaption></figure>
           </a>
@@ -619,7 +620,7 @@
           <div class="svc-b" style="padding-top:0"><div class="svc-f" style="grid-column:1/-1;margin:0"><em data-i18n="t50">Caso completo</em><a class="link" href="kommit-ownership.html" data-i18n="t51">Ver caso ↗</a></div></div>
         </article>
 
-        <article class="svc up" id="c-med">
+        <article class="svc" id="c-med">
           <a class="svc-m g1" href="med-science.html" aria-label="Ver caso MED Science">
             <figure><img src="assets/med/banner-tablet.jpg" alt="Tablet con el visor 3D de MED Science en pantalla" loading="lazy" style="object-position:88% 50%"><figcaption data-i18n="md3">Producto · visor 3D de MED Science</figcaption></figure>
           </a>
@@ -899,19 +900,6 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin:'0px 0px -8% 0px'});
   document.querySelectorAll('.up').forEach(el => io.observe(el));
 
-  // Índices fijos: marca la tarjeta visible
-  document.querySelectorAll('.svw').forEach(w => {
-    const links = [...w.querySelectorAll('.svx a')];
-    const cards = [...w.querySelectorAll('.svc')];
-    const mark = () => {
-      const line = innerHeight * .45;
-      let cur = cards[0];
-      cards.forEach(c => { if (c.getBoundingClientRect().top <= line) cur = c; });
-      links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + cur.id));
-    };
-    addEventListener('scroll', mark, {passive:true}); mark();
-  });
-
   // Carril de proyectos propios
   const rail = document.getElementById('rail'), bar = document.getElementById('railBar');
   const upd = () => { const m = rail.scrollWidth - rail.clientWidth; const r = rail.clientWidth / rail.scrollWidth; bar.style.setProperty('--p', Math.min(100, (r + (m ? rail.scrollLeft / m : 1) * (1 - r)) * 100) + '%'); };
@@ -1017,5 +1005,6 @@
   names();
 })();
 </script>
+<script src="inicio.js?v=1"></script>
 </body>
 </html>
