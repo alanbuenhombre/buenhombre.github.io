@@ -186,6 +186,8 @@
   .ava-ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 0 0 1px var(--k)}
   .ava-ctl input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--k);border:2px solid #fff}
   .ava-ctl input[type=range]:focus-visible{outline:2px solid var(--k);outline-offset:4px}
+  /* Solo foto mientras llega el video nuevo: quitar la clase «foto» para volver a mostrar el video */
+  .ava-wrap.foto :is(.ava-play,.ava-note,.ava-hit,.ava-ctl){display:none}
   .ava-wrap.on .ava{border-radius:12%}
   .ava-wrap.vis .ava img{opacity:0;transform:translateX(-50%) scale(1.08)}
   .ava-wrap.on .ava-vid{pointer-events:auto}
@@ -193,13 +195,13 @@
   .ava-wrap.on .ava-hit{display:block}
   .ava-wrap.on .ava-ctl{opacity:1;transform:none;pointer-events:auto}
   .ava-wrap.on .ava-play{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.6)}
-  /* Celular: foto más pequeña para que título, cargo y "Ver trabajo" entren en la primera pantalla; crece al abrir el video */
+  /* Celular: foto grande y centrada; crece un poco más al abrir el video */
   @media(max-width:760px){
     .hero{padding-top:92px}
-    .ava-wrap{justify-self:start}
-    .ava{width:120px;margin-bottom:22px;transition:border-radius .7s var(--ease),width .5s var(--ease)}
+    .ava-wrap{justify-self:center}
+    .ava{width:min(232px,60vw);margin-bottom:26px;transition:border-radius .7s var(--ease),width .5s var(--ease)}
     .ava-wrap.on .ava{width:min(300px,80vw)}
-    .ava-play{width:40px;height:40px}
+    .ava-play{width:48px;height:48px}
     .hero-txt>p{margin-top:16px;font-size:1rem}
   }
   /* Notificación junto al avatar */
@@ -496,9 +498,9 @@
 <section class="hero" id="inicio">
   <div class="wrap">
     <div class="hero-top">
-      <div class="ava-wrap" id="avaWrap">
+      <div class="ava-wrap foto" id="avaWrap">
         <span class="ava"><img src="assets/hero-alan.webp" alt="Alan Buenhombre" width="2000" height="1116" fetchpriority="high">
-          <span class="ava-vid" id="avaVid"><video id="avaV" src="assets/cv-give-chaos-a-shape.mp4" playsinline preload="metadata" title="Alan Buenhombre · Give chaos a shape."></video></span>
+          <span class="ava-vid" id="avaVid"><video id="avaV" src="assets/cv-give-chaos-a-shape.mp4" playsinline preload="none" title="Alan Buenhombre · Give chaos a shape."></video></span>
           <span class="ava-hit" id="avaHit" aria-hidden="true"></span>
           <button class="ava-play" id="avaPlay" type="button" aria-label="Reproducir mi CV en video"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg></button>
           <span class="ava-ctl" id="avaCtl">
