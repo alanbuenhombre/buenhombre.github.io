@@ -1,0 +1,57 @@
+/* Acabado de la página de inicio: mate, sombra suave y movimiento elástico. Se carga después de los estilos del index y no cambia textos, fotos ni orden. Pareja: inicio.js */
+/* Bruma azul al pie. */
+.bruma{position:fixed;left:-20%;right:-20%;bottom:-14vh;height:46vh;z-index:-1;pointer-events:none;background:radial-gradient(60% 100% at 46% 100%,rgba(31,69,214,.20),rgba(31,69,214,.07) 48%,transparent 74%);opacity:0;transition:opacity 1.2s}
+.bruma.si{opacity:1}
+/* Índice: el punto se estira al viajar y el nombre le abre espacio. */
+.svx{isolation:isolate}
+.svx a{transition:none}.svx a i{transition:color .5s}
+.svx a b{display:block;transform:translateX(calc(var(--v,0)*13px));letter-spacing:calc(-.02em + var(--v,0)*.018em);color:color-mix(in srgb,var(--ink) calc(var(--v,0)*100%),var(--faint))}
+.svx a span{transform:translateX(calc(var(--v,0)*13px));color:color-mix(in srgb,var(--muted) calc(var(--v,0)*100%),var(--faint))}
+.gota{position:absolute;left:28px;top:0;width:6px;height:6px;border-radius:3px;background:var(--k);pointer-events:none;will-change:transform,height}
+/* Tarjeta: superficie mate. */
+.svc{position:relative;isolation:isolate;background:linear-gradient(180deg,#fcfcfc,#f8f9fc);will-change:transform;box-shadow:0 1px 2px rgba(22,22,22,.03),0 24px 60px -30px rgba(40,56,110,.22)}
+.svc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(22,22,22,.035)}
+.svc-m{transform:translateZ(0)}
+.svc-m figure{background:#e9edf8}
+.svc-m img,.svc:hover .svc-m img{transition:none;will-change:transform}
+/* El rótulo de la foto pasa a blanco mate. */
+.svc-m figcaption{background:#fafbfc;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 2px 10px rgba(20,24,40,.10);color:var(--ink)}
+.svc-k{color:#5b5f68}.svc-t p,.svc-f em{color:#51555d}.svc-r small{color:#5b5f68}.svc-r small,.svc-r li{border-color:rgba(22,22,22,.10)}
+.svc-m:focus-visible,.svx a:focus-visible{outline:2px solid var(--k);outline-offset:3px}
+
+/* ── El resto de la página con el mismo lenguaje: mate, sombra suave, punto que se estira, entradas lentas ── */
+.nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pill,.btn,.tabs button,.arws button{transition:background .5s var(--ease),color .5s var(--ease),border-color .5s var(--ease)}
+.ava{box-shadow:0 1px 2px rgba(22,22,22,.04),0 34px 70px -34px rgba(40,56,110,.34)}
+/* Entradas: suben poco y frenan largo. La clase la pone el script, así sin script todo se ve. */
+.sv{opacity:0;translate:0 26px;transition:opacity 1.2s var(--ease) var(--re,0s),translate 1.4s var(--ease) var(--re,0s)}
+.sv.ya{opacity:1;translate:0 0}
+/* Lab: mismo azul, sin vidrio. */
+.lab::before{opacity:.45}
+.lab .pj,.lab .pj:hover{background:#3557DA;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 24px 50px -34px rgba(6,16,70,.55)}
+.lab .pj:hover{background:#3D5EDD}
+.lab .pj p{color:rgba(255,255,255,.86)}.lab .pj .mono{color:rgba(255,255,255,.86)}
+.lab .pj figure{background:#4A69E0}.lab .pj figure.mwa{background:#ECEEF2}
+.lab .arws button{background:#3557DA}.lab .arws button:hover{background:#fff}
+.pj{transition:transform .8s var(--ease),background .6s var(--ease);will-change:translate}
+.pj figure{transform:translateZ(0)}
+.pj figure>img{transition:transform 1.2s var(--ease),filter 1.3s var(--ease),opacity 1.1s var(--ease)}
+.pj.lejos figure>img{filter:blur(16px);opacity:.35;transform:scale(1.07)}
+/* Playbooks: el punto recorre la lista. */
+.blog-in{background:linear-gradient(180deg,#fcfcfc,#f8f9fc);box-shadow:0 1px 2px rgba(22,22,22,.03),0 24px 60px -30px rgba(40,56,110,.22)}
+.posts{position:relative}
+.posts .gota,.caps .gota{left:0}
+.post,.post:hover{padding-left:0}
+.post-t{translate:calc(var(--v,0)*16px) 0;letter-spacing:calc(-.03em + var(--v,0)*.014em)}
+.post-a{transition:background .5s var(--ease),color .5s var(--ease),border-color .5s var(--ease)}
+/* Sobre mí: la fila que se lee se oscurece y se abre, igual que el índice de casos. */
+.cap h3{color:#85857f;transition:color .8s var(--ease),translate .9s var(--ease),letter-spacing .9s var(--ease);position:relative}
+.cap h3::before{content:"";position:absolute;left:-18px;top:.42em;width:7px;height:7px;border-radius:4px;background:var(--k);opacity:0;scale:1 .2;transition:opacity .5s var(--ease),scale .9s var(--ease)}
+.cap.lee h3{color:var(--ink);translate:18px 0;letter-spacing:-.035em}.cap.lee h3::before{opacity:1;scale:1 1}
+.cap-t,.cap-l{opacity:.55;transition:opacity .9s var(--ease)}.cap.lee :is(.cap-t,.cap-l),.cap:focus-within :is(.cap-t,.cap-l){opacity:1}
+/* Contacto */
+.ct::before{opacity:.5}
+.contacts a{transition:padding .8s var(--ease)}
+.post:focus-visible,.pj:focus-visible{outline:2px solid var(--k);outline-offset:3px}.lab .pj:focus-visible{outline-color:#fff}
+@media(max-width:860px){.cap-t,.cap-l{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sv{opacity:1;translate:none}.pj.lejos figure>img{filter:none;opacity:1;transform:none}}
